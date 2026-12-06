@@ -77,14 +77,20 @@ h1,h2,h3{font-family:'Fraunces', Georgia, serif; font-weight:700; text-wrap:bala
 
 /* hero */
 .hero{
+  position:relative;
   background:
-    repeating-linear-gradient(135deg, color-mix(in srgb, var(--olive-dark) 10%, transparent) 0px, transparent 2px, transparent 40px),
-    linear-gradient(180deg, var(--bg-alt), var(--bg));
+    linear-gradient(180deg, rgba(10,12,6,0.42), rgba(10,12,6,0.78)),
+    url('images/hero-grove.jpg') center 62% / cover no-repeat;
   border-bottom:1px solid var(--line);
-  padding-block:clamp(36px,6vw,64px) 40px;
+  padding-block:clamp(48px,8vw,88px) 48px;
+  color:#f3ede1;
 }
-.hero h1{font-size:clamp(1.9rem,4.4vw,3rem); color:var(--ink); margin-top:10px;}
-.hero p{max-width:62ch; color:var(--ink-soft); font-size:1.05rem;}
+.hero .eyebrow{color:#e8b584;}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3rem); color:#fff; margin-top:10px; text-shadow:0 2px 16px rgba(0,0,0,0.4);}
+.hero p{max-width:62ch; color:#e4ddcb; font-size:1.05rem;}
+.hero .stat{background:rgba(250,246,236,0.94); color:var(--ink);}
+.hero .photo-credit{font-size:0.68rem; color:#cfc6ad; margin-top:14px;}
+.hero .photo-credit a{color:#e8b584;}
 .stat-row{
   display:flex; flex-wrap:wrap; gap:14px;
   margin-top:26px;
@@ -305,10 +311,21 @@ svg.region-map{width:100%; height:auto; display:block; position:relative; z-inde
   gap:18px;
   flex-wrap:wrap;
 }
-.infect-card svg{flex:0 0 150px; width:150px; height:150px;}
+.infect-card{margin-top:16px;}
+.infect-photo{flex:0 0 200px; width:200px; height:150px; object-fit:cover; border-radius:3px;}
 .infect-card .infect-text{flex:1 1 220px; min-width:0;}
-.infect-card h4{font-size:0.9rem; margin-bottom:6px;}
-.infect-card p{font-size:0.82rem; color:var(--ink-soft); margin:0;}
+.infect-card h4{font-family:'Fraunces',serif; font-size:1.05rem; margin-bottom:6px;}
+.infect-card p{font-size:0.88rem; color:var(--ink-soft); margin:0; line-height:1.55;}
+@media (max-width:500px){ .infect-photo{width:100%; height:180px; flex-basis:auto;} }
+
+.land-photo{
+  width:100%;
+  max-height:340px;
+  object-fit:cover;
+  border-radius:4px;
+  margin-top:20px;
+}
+.land-photo-credit{font-size:0.72rem; color:var(--ink-soft); margin-top:6px;}
 
 /* dashboard */
 .dash-summary{
@@ -495,6 +512,7 @@ footer{
       <div class="stat"><b>&minus;65%</b><span>regional olive oil production, 2013&ndash;2022</span></div>
       <div class="stat"><b>&minus;4.5&deg;C</b><span>winter minimum lethal to the bacterium (EFSA)</span></div>
     </div>
+    <p class="photo-credit">Photo: olive grove, Puglia region &mdash; provided by the site author.</p>
   </div>
 </section>
 
@@ -582,13 +600,31 @@ footer{
     </div>
 
     <div class="infect-card">
+      <img src="images/leaf-scorch.jpg" alt="Olive branch showing bronzed, scorched leaves from Olive Quick Decline Syndrome" class="infect-photo">
       <div class="infect-text">
         <h4>What leaf scorch looks like</h4>
-        <p>Infected olive trees show progressive leaf scorching and bronzing starting at branch tips, followed by twig dieback and canopy thinning &mdash; the visible signs of Olive Quick Decline Syndrome. No freely-licensed photo could be verified for use here, so none is embedded. Field diagnosis requires lab confirmation (PCR/ELISA testing), not visual inspection alone.</p>
-        <p style="margin-top:10px;">Real, source-credited photographs:
-          <a href="https://gd.eppo.int/taxon/XYLEFA/photos" target="_blank" rel="noopener">EPPO Global Database photo gallery</a> &middot;
-          <a href="https://www.eurekalert.org/multimedia/616319" target="_blank" rel="noopener">EurekAlert, olive field in Gallipoli, Italy</a>
+        <p>Infected olive trees show progressive leaf scorching and bronzing starting at branch tips, followed by twig dieback and canopy thinning &mdash; the visible signs of Olive Quick Decline Syndrome, pictured here. Field diagnosis still requires lab confirmation (PCR/ELISA testing), not visual inspection alone.</p>
+        <p style="margin-top:10px; font-size:0.78rem; color:var(--ink-soft);">Photo provided by the site author. Further reference photos:
+          <a href="https://gd.eppo.int/taxon/XYLEFA/photos" target="_blank" rel="noopener">EPPO Global Database</a>
         </p>
+      </div>
+    </div>
+
+    <div class="infect-card">
+      <img src="images/spittlebug.jpg" alt="Meadow spittlebug (Philaenus spumarius), the insect vector, on a plant stem with spittle" class="infect-photo">
+      <div class="infect-text">
+        <h4>The vector: meadow spittlebug</h4>
+        <p><em>Philaenus spumarius</em> (pictured) is the main vector in Europe. Nymphs develop inside the foamy "spittle" shown here, sheltered in ground vegetation over winter; adults then carry the bacterium between plants as they feed, usually over short distances of a few hundred meters per season.</p>
+        <p style="margin-top:10px; font-size:0.78rem; color:var(--ink-soft);">Photo provided by the site author.</p>
+      </div>
+    </div>
+
+    <div class="infect-card">
+      <img src="images/olives-branch.jpg" alt="Ripening olives, green and black, on a healthy branch" class="infect-photo">
+      <div class="infect-text">
+        <h4>A healthy crop, for contrast</h4>
+        <p>This is what an unaffected olive branch looks like &mdash; green, turning-black fruit and uniformly grey-green foliage, with none of the bronze scorching or dieback shown above.</p>
+        <p style="margin-top:10px; font-size:0.78rem; color:var(--ink-soft);">Photo provided by the site author.</p>
       </div>
     </div>
 
@@ -652,6 +688,8 @@ footer{
   <div class="wrap">
     <h2>How the outbreak has reshaped the land</h2>
     <p class="sub">Beyond individual trees, the epidemic has measurable effects on land use and local climate across Puglia.</p>
+    <img class="land-photo" src="images/grove-path.jpg" alt="Centuries-old olive grove with dry-stone walls in Puglia, Italy">
+    <p class="land-photo-credit">Photo: traditional olive grove, Puglia &mdash; provided by the site author.</p>
     <div class="stat-row">
       <div class="stat"><b>8,000 ha</b><span>olive trees affected in the initial 2013 outbreak (EFSA)</span></div>
       <div class="stat"><b>&ge;5 km</b><span>minimum buffer zone required around the infected zone under EU Reg. 2020/1201</span></div>
