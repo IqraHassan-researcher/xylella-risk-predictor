@@ -213,10 +213,15 @@ svg.chart{width:100%; height:auto; display:block; overflow:visible; cursor:cross
 .zc-bar .fill{transition:width 0.5s ease;}
 .chart text{font-family:'JetBrains Mono',monospace; font-size:9px; fill:var(--ink-soft);}
 .map-label{font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:500; paint-order:stroke; stroke:var(--card); stroke-width:3px; fill:var(--ink);}
+.chart .axis-title{font-size:9.5px; letter-spacing:0.06em; text-transform:uppercase; fill:var(--ink-soft);}
 .axis-line{stroke:var(--line); stroke-width:1;}
-.risk-curve{fill:none; stroke:var(--rust); stroke-width:2.2;}
-.risk-fill{fill:color-mix(in srgb, var(--rust) 16%, transparent);}
-.marker{fill:var(--olive-dark); stroke:var(--card); stroke-width:1.5;}
+.grid-line{stroke:var(--line); stroke-width:0.6; stroke-dasharray:2 3; opacity:0.7;}
+.band{opacity:0.45;}
+.risk-curve{fill:none; stroke:var(--rust); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round;}
+.risk-fill{fill:url(#riskGradient);}
+.marker{fill:var(--rust); stroke:var(--card); stroke-width:2;}
+.marker-halo{fill:none; stroke:var(--rust); stroke-width:1.2; opacity:0.35;}
+.marker-label{font-size:10px; font-weight:600; fill:var(--ink);}
 
 .map-card{
   background:var(--card);
@@ -822,9 +827,27 @@ footer{
     };
   }
 
+  function smoothPath(pts, X, Y){
+    // Catmull-Rom to cubic-Bezier, for a properly smoothed curve instead of jagged segments.
+    if (pts.length < 2) return '';
+    var d = 'M' + X(pts[0][0]).toFixed(1) + ' ' + Y(pts[0][1]).toFixed(1);
+    for (var i = 0; i < pts.length - 1; i++){
+      var p0 = pts[i === 0 ? 0 : i - 1];
+      var p1 = pts[i];
+      var p2 = pts[i + 1];
+      var p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
+      var x1 = X(p1[0]) + (X(p2[0]) - X(p0[0])) / 6;
+      var y1 = Y(p1[1]) + (Y(p2[1]) - Y(p0[1])) / 6;
+      var x2 = X(p2[0]) - (X(p3[0]) - X(p1[0])) / 6;
+      var y2 = Y(p2[1]) - (Y(p3[1]) - Y(p1[1])) / 6;
+      d += ' C' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ',' + x2.toFixed(1) + ' ' + y2.toFixed(1) + ',' + X(p2[0]).toFixed(1) + ' ' + Y(p2[1]).toFixed(1);
+    }
+    return d;
+  }
+
   function drawChart(vals){
-    var W_px = 320, H_px = 180;
-    var padL = 34, padR = 10, padT = 14, padB = 26;
+    var W_px = 320, H_px = 196;
+    var padL = 38, padR = 14, padT = 14, padB = 34;
     var plotW = W_px - padL - padR, plotH = H_px - padT - padB;
     var maxDist = 10000;
     var steps = 60;
@@ -837,7 +860,7 @@ footer{
     function X(dm){ return padL + (dm / maxDist) * plotW; }
     function Y(r){ return padT + (1 - r) * plotH; }
 
-    var linePath = pts.map(function(p, i){ return (i === 0 ? 'M' : 'L') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join(' ');
+    var linePath = smoothPath(pts, X, Y);
     var fillPath = linePath + ' L' + X(maxDist).toFixed(1) + ' ' + Y(0).toFixed(1) + ' L' + X(0).toFixed(1) + ' ' + Y(0).toFixed(1) + ' Z';
 
     var curDist = Math.min(vals.dist, maxDist);
@@ -845,19 +868,40 @@ footer{
     var markerX = X(curDist), markerY = Y(curRisk);
 
     var svgParts = [];
+    svgParts.push('<defs><linearGradient id="riskGradient" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="var(--rust)" stop-opacity="0.38"/>' +
+      '<stop offset="100%" stop-color="var(--rust)" stop-opacity="0.02"/>' +
+      '</linearGradient></defs>');
+
+    // risk tier bands (low/med/high reference zones)
+    svgParts.push('<rect class="band" x="' + padL + '" y="' + Y(1) + '" width="' + plotW + '" height="' + (Y(0.66)-Y(1)) + '" fill="var(--high)" opacity="0.07"/>');
+    svgParts.push('<rect class="band" x="' + padL + '" y="' + Y(0.66) + '" width="' + plotW + '" height="' + (Y(0.33)-Y(0.66)) + '" fill="var(--med)" opacity="0.07"/>');
+    svgParts.push('<rect class="band" x="' + padL + '" y="' + Y(0.33) + '" width="' + plotW + '" height="' + (Y(0)-Y(0.33)) + '" fill="var(--low)" opacity="0.07"/>');
+
+    // gridlines
+    [0.25, 0.5, 0.75].forEach(function(r){
+      var y = Y(r);
+      svgParts.push('<line class="grid-line" x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (padL+plotW) + '" y2="' + y.toFixed(1) + '"/>');
+    });
+
     svgParts.push('<line class="axis-line" x1="' + padL + '" y1="' + (padT+plotH) + '" x2="' + (padL+plotW) + '" y2="' + (padT+plotH) + '"/>');
     svgParts.push('<line class="axis-line" x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (padT+plotH) + '"/>');
     [0, 2500, 5000, 7500, 10000].forEach(function(dm){
       var x = X(dm);
       svgParts.push('<text x="' + x.toFixed(1) + '" y="' + (padT+plotH+12) + '" text-anchor="middle">' + (dm/1000) + 'km</text>');
     });
-    [0, 0.5, 1].forEach(function(r){
+    [0, 0.25, 0.5, 0.75, 1].forEach(function(r){
       var y = Y(r);
       svgParts.push('<text x="' + (padL-6) + '" y="' + (y+3) + '" text-anchor="end">' + Math.round(r*100) + '%</text>');
     });
+    svgParts.push('<text class="axis-title" x="' + (padL+plotW/2) + '" y="' + (H_px-4) + '" text-anchor="middle">Distance from outbreak</text>');
+    svgParts.push('<text class="axis-title" x="-' + (padT+plotH/2) + '" y="10" text-anchor="middle" transform="rotate(-90)">Risk</text>');
+
     svgParts.push('<path class="risk-fill" d="' + fillPath + '"/>');
     svgParts.push('<path class="risk-curve" d="' + linePath + '"/>');
+    svgParts.push('<circle class="marker-halo" cx="' + markerX.toFixed(1) + '" cy="' + markerY.toFixed(1) + '" r="9"/>');
     svgParts.push('<circle class="marker" cx="' + markerX.toFixed(1) + '" cy="' + markerY.toFixed(1) + '" r="4.5"/>');
+    svgParts.push('<text class="marker-label" x="' + (markerX+9).toFixed(1) + '" y="' + (markerY-7).toFixed(1) + '">' + Math.round(curRisk*100) + '%</text>');
     svgParts.push('<line class="hover-line" id="hoverLine" x1="0" y1="' + padT + '" x2="0" y2="' + (padT+plotH) + '"/>');
     svgParts.push('<circle class="marker" id="hoverDot" cx="0" cy="0" r="4" opacity="0"/>');
     chartSvg.setAttribute('viewBox', '0 0 ' + W_px + ' ' + H_px);
