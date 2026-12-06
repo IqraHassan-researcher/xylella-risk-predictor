@@ -560,7 +560,7 @@ footer{
 <section class="factors-section">
   <div class="wrap">
     <h2>Factors deciding the risk of disease</h2>
-    <p class="sub">Three literature-grounded factors feed the model below &mdash; not a trained AI, a transparent formula you can inspect further down the page.</p>
+    <p class="sub">Combining humidity, ground cover, and temperature data, we estimate the risk.</p>
     <div class="factors-grid">
       <div>
         <img class="factors-photo" src="images/spittlebug.jpg" alt="Meadow spittlebug (Philaenus spumarius), the insect vector, on a plant stem with spittle">
@@ -578,6 +578,14 @@ footer{
         <div class="factor-item">
           <span class="factor-num">3</span>
           <div><h4>Vector activity</h4><p>Humidity, ground vegetation cover, and wind speed &mdash; the conditions that let the spittlebug (pictured) survive, breed, and disperse between plants.</p></div>
+        </div>
+        <div class="factor-item">
+          <span class="factor-num">4</span>
+          <div><h4>Host-plant monoculture density</h4><p>Continuous olive monoculture gives the vector and bacterium an unbroken path between trees, with little non-host buffer to slow spread.</p></div>
+        </div>
+        <div class="factor-item">
+          <span class="factor-num">5</span>
+          <div><h4>Tree drought / water stress</h4><p>Water-stressed trees show more severe symptom expression and faster decline once infected.</p></div>
         </div>
       </div>
     </div>
@@ -730,6 +738,16 @@ footer{
           <input type="range" id="wind" min="0" max="40" step="1" value="8">
           <small>Light wind (5&ndash;15 km/h) aids adult spittlebug short hops; strong wind suppresses flight activity.</small>
         </div>
+        <div class="field">
+          <label for="hostDensity">Host-plant (olive) monoculture density <span class="val" id="hostDensityVal">70%</span></label>
+          <input type="range" id="hostDensity" min="0" max="100" step="5" value="70">
+          <small>Continuous olive monoculture gives the vector and bacterium an unbroken path between trees, with little non-host buffer.</small>
+        </div>
+        <div class="field">
+          <label for="waterStress">Tree drought / water stress <span class="val" id="waterStressVal">30%</span></label>
+          <input type="range" id="waterStress" min="0" max="100" step="5" value="30">
+          <small>Water-stressed trees show more severe symptom expression and faster decline once infected.</small>
+        </div>
       </div>
 
       <div class="readout">
@@ -801,7 +819,7 @@ footer{
 (function(){
   'use strict';
 
-  var ids = ['dist','winter','summer','humidity','veg','wind'];
+  var ids = ['dist','winter','summer','humidity','veg','wind','hostDensity','waterStress'];
   var els = {};
   ids.forEach(function(id){ els[id] = document.getElementById(id); });
 
@@ -811,7 +829,9 @@ footer{
     summer: function(v){ return parseFloat(v).toFixed(1) + '°C'; },
     humidity: function(v){ return v + '%'; },
     veg: function(v){ return v + '%'; },
-    wind: function(v){ return v + ' km/h'; }
+    wind: function(v){ return v + ' km/h'; },
+    hostDensity: function(v){ return v + '%'; },
+    waterStress: function(v){ return v + '%'; }
   };
 
   function clamp01(x){ return Math.max(0, Math.min(1, x)); }
@@ -863,14 +883,34 @@ footer{
     return clamp01(0.6 * winterFactor(winter) + 0.4 * summerFactor(summer));
   }
 
-  // weights
-  var W = { dist: 2.6, climate: 2.4, vector: 1.6, bias: -2.3 };
+  function hostDensityFactor(pct){
+    // continuous host-plant monoculture gives the vector and bacterium an
+    // unbroken path between trees, with little non-host "buffer" in between.
+    return clamp01(pct / 100);
+  }
 
-  function riskScore(distM, winter, summer, humidity, veg, wind){
+  function waterStressFactor(pct){
+    // drought-stressed trees show more severe symptom expression and faster
+    // decline once infected (documented interaction between water deficit
+    // and Xylella symptom severity).
+    return clamp01(pct / 100);
+  }
+
+  function hostSusceptibility(hostDensity, waterStress){
+    return clamp01(0.55 * hostDensityFactor(hostDensity) + 0.45 * waterStressFactor(waterStress));
+  }
+
+  // weights
+  var W = { dist: 2.4, climate: 2.2, vector: 1.4, host: 1.1, bias: -3.1 };
+
+  function riskScore(distM, winter, summer, humidity, veg, wind, hostDensity, waterStress){
+    if (hostDensity === undefined) hostDensity = 70;
+    if (waterStress === undefined) waterStress = 30;
     var d = distanceFactor(distM);
     var c = climateSuitability(winter, summer);
     var v = vectorActivity(humidity, veg, wind);
-    var z = W.bias + W.dist * d + W.climate * c + W.vector * v;
+    var h = hostSusceptibility(hostDensity, waterStress);
+    var z = W.bias + W.dist * d + W.climate * c + W.vector * v + W.host * h;
     return sigmoid(z);
   }
 
@@ -893,7 +933,9 @@ footer{
       summer: parseFloat(els.summer.value),
       humidity: parseFloat(els.humidity.value),
       veg: parseFloat(els.veg.value),
-      wind: parseFloat(els.wind.value)
+      wind: parseFloat(els.wind.value),
+      hostDensity: parseFloat(els.hostDensity.value),
+      waterStress: parseFloat(els.waterStress.value)
     };
   }
 
@@ -924,7 +966,7 @@ footer{
     var pts = [];
     for (var i = 0; i <= steps; i++){
       var dm = (maxDist / steps) * i;
-      var r = riskScore(dm, vals.winter, vals.summer, vals.humidity, vals.veg, vals.wind);
+      var r = riskScore(dm, vals.winter, vals.summer, vals.humidity, vals.veg, vals.wind, vals.hostDensity, vals.waterStress);
       pts.push([dm, r]);
     }
     function X(dm){ return padL + (dm / maxDist) * plotW; }
@@ -940,7 +982,7 @@ footer{
     var bandPath = smoothPath(upperPts, X, Y) + ' L' + smoothPath(lowerPts, X, Y).replace(/^M/, 'L');
 
     var curDist = Math.min(vals.dist, maxDist);
-    var curRisk = riskScore(vals.dist, vals.winter, vals.summer, vals.humidity, vals.veg, vals.wind);
+    var curRisk = riskScore(vals.dist, vals.winter, vals.summer, vals.humidity, vals.veg, vals.wind, vals.hostDensity, vals.waterStress);
     var markerX = X(curDist), markerY = Y(curRisk);
 
     var svgParts = [];
@@ -1008,7 +1050,7 @@ footer{
       var scale = W_px / rect.width;
       var px = (evt.clientX - rect.left) * scale;
       var dm = Math.max(0, Math.min(maxDist, ((px - padL) / plotW) * maxDist));
-      var r = riskScore(dm, vals.winter, vals.summer, vals.humidity, vals.veg, vals.wind);
+      var r = riskScore(dm, vals.winter, vals.summer, vals.humidity, vals.veg, vals.wind, vals.hostDensity, vals.waterStress);
       var x = X(dm), y = Y(r);
       hoverLine.setAttribute('x1', x.toFixed(1));
       hoverLine.setAttribute('x2', x.toFixed(1));
@@ -1033,7 +1075,7 @@ footer{
       document.getElementById(id + 'Val').textContent = labelFmt[id](els[id].value);
     });
     var vals = currentValues();
-    var p = riskScore(vals.dist, vals.winter, vals.summer, vals.humidity, vals.veg, vals.wind);
+    var p = riskScore(vals.dist, vals.winter, vals.summer, vals.humidity, vals.veg, vals.wind, vals.hostDensity, vals.waterStress);
     var pct = Math.round(p * 100);
     scoreNum.textContent = pct + '%';
     var b = badgeFor(p);
@@ -1044,12 +1086,15 @@ footer{
     var d = distanceFactor(vals.dist).toFixed(2);
     var c = climateSuitability(vals.winter, vals.summer).toFixed(2);
     var v = vectorActivity(vals.humidity, vals.veg, vals.wind).toFixed(2);
+    var h = hostSusceptibility(vals.hostDensity, vals.waterStress).toFixed(2);
     formulaBox.textContent =
-      'risk = sigmoid( bias + w_dist·distance_factor + w_climate·climate_suitability + w_vector·vector_activity )\n\n' +
-      '  distance_factor(d)      = exp(-d / 1150m)                    → ' + d + '\n' +
-      '  climate_suitability     = 0.6·winter_survival + 0.4·summer_growth → ' + c + '\n' +
-      '  vector_activity         = 0.45·humidity + 0.35·vegetation + 0.20·wind → ' + v + '\n\n' +
-      '  weights: w_dist=' + W.dist + ', w_climate=' + W.climate + ', w_vector=' + W.vector + ', bias=' + W.bias + '\n' +
+      'risk = sigmoid( bias + w_dist·distance_factor + w_climate·climate_suitability\n' +
+      '                + w_vector·vector_activity + w_host·host_susceptibility )\n\n' +
+      '  distance_factor(d)      = exp(-d / 1150m)                          → ' + d + '\n' +
+      '  climate_suitability     = 0.6·winter_survival + 0.4·summer_growth     → ' + c + '\n' +
+      '  vector_activity         = 0.45·humidity + 0.35·vegetation + 0.20·wind → ' + v + '\n' +
+      '  host_susceptibility     = 0.55·monoculture_density + 0.45·water_stress → ' + h + '\n\n' +
+      '  weights: w_dist=' + W.dist + ', w_climate=' + W.climate + ', w_vector=' + W.vector + ', w_host=' + W.host + ', bias=' + W.bias + '\n' +
       '  → risk = ' + pct + '%';
 
     drawChart(vals);
@@ -1176,18 +1221,18 @@ footer{
   // --- regional dashboard: six zones scored with the same riskScore() model ---
 
   var ZONES = [
-    { name: 'Gallipoli', lat: 40.056, lon: 17.992, areaKm2: 41, land: 'Coastal olive groves', humidity: 62, winter: 7.5, summer: 29.5, veg: 55, wind: 11 },
-    { name: 'Alezio', lat: 40.149, lon: 17.991, areaKm2: 19, land: 'Intensive olive monoculture', humidity: 58, winter: 7.0, summer: 29.0, veg: 60, wind: 9 },
-    { name: 'Nardò', lat: 40.181, lon: 17.932, areaKm2: 190, land: 'Mixed olive & arable', humidity: 56, winter: 6.5, summer: 28.5, veg: 45, wind: 10 },
-    { name: 'Galatone', lat: 40.142, lon: 18.069, areaKm2: 24, land: 'Olive groves, dense understory', humidity: 60, winter: 7.0, summer: 29.0, veg: 65, wind: 8 },
-    { name: 'Taviano', lat: 39.973, lon: 18.072, areaKm2: 22, land: 'Coastal olive groves', humidity: 63, winter: 7.8, summer: 29.8, veg: 50, wind: 12 },
-    { name: 'Lecce', lat: 40.352, lon: 18.169, areaKm2: 239, land: 'Urban fringe & mixed farmland', humidity: 54, winter: 5.5, summer: 27.5, veg: 35, wind: 9 }
+    { name: 'Gallipoli', lat: 40.056, lon: 17.992, areaKm2: 41, land: 'Coastal olive groves', humidity: 62, winter: 7.5, summer: 29.5, veg: 55, wind: 11, hostDensity: 80, waterStress: 45 },
+    { name: 'Alezio', lat: 40.149, lon: 17.991, areaKm2: 19, land: 'Intensive olive monoculture', humidity: 58, winter: 7.0, summer: 29.0, veg: 60, wind: 9, hostDensity: 92, waterStress: 40 },
+    { name: 'Nardò', lat: 40.181, lon: 17.932, areaKm2: 190, land: 'Mixed olive & arable', humidity: 56, winter: 6.5, summer: 28.5, veg: 45, wind: 10, hostDensity: 55, waterStress: 35 },
+    { name: 'Galatone', lat: 40.142, lon: 18.069, areaKm2: 24, land: 'Olive groves, dense understory', humidity: 60, winter: 7.0, summer: 29.0, veg: 65, wind: 8, hostDensity: 75, waterStress: 30 },
+    { name: 'Taviano', lat: 39.973, lon: 18.072, areaKm2: 22, land: 'Coastal olive groves', humidity: 63, winter: 7.8, summer: 29.8, veg: 50, wind: 12, hostDensity: 78, waterStress: 48 },
+    { name: 'Lecce', lat: 40.352, lon: 18.169, areaKm2: 239, land: 'Urban fringe & mixed farmland', humidity: 54, winter: 5.5, summer: 27.5, veg: 35, wind: 9, hostDensity: 38, waterStress: 32 }
   ];
 
   var ZONE_ORIGIN = ZONES[0]; // Gallipoli: the 2013 index case, used as the distance reference
   ZONES.forEach(function(z){
     var distM = (z === ZONE_ORIGIN) ? 0 : haversineKm(ZONE_ORIGIN.lat, ZONE_ORIGIN.lon, z.lat, z.lon) * 1000;
-    z.risk = riskScore(distM, z.winter, z.summer, z.humidity, z.veg, z.wind);
+    z.risk = riskScore(distM, z.winter, z.summer, z.humidity, z.veg, z.wind, z.hostDensity, z.waterStress);
     z.badge = badgeFor(z.risk);
   });
 
@@ -1336,7 +1381,7 @@ footer{
     }).sort(function(a,b){ return a.km - b.km; });
 
     var nearest = ranked[0];
-    var localRisk = riskScore(nearest.km*1000, nearest.z.winter, nearest.z.summer, nearest.z.humidity, nearest.z.veg, nearest.z.wind);
+    var localRisk = riskScore(nearest.km*1000, nearest.z.winter, nearest.z.summer, nearest.z.humidity, nearest.z.veg, nearest.z.wind, nearest.z.hostDensity, nearest.z.waterStress);
     var badge = badgeFor(localRisk);
 
     lrSummary.innerHTML =
