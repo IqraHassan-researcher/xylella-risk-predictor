@@ -396,8 +396,8 @@ footer{
         </div>
         <p class="map-src-note" id="dashMapNote">Map view: illustrated, approximate positions only.</p>
         <div class="view-toggle" style="margin-top:8px;">
-          <button type="button" id="dashViewMapBtn" class="active">Map</button>
-          <button type="button" id="dashViewSatBtn">Satellite</button>
+          <button type="button" id="dashViewMapBtn">Map</button>
+          <button type="button" id="dashViewSatBtn" class="active">Satellite</button>
         </div>
         <div class="legend" style="margin-top:10px;">
           <span><span class="dot" style="background:var(--low)"></span>Low risk zone</span>
@@ -422,8 +422,8 @@ footer{
           <p class="caption">Zoomed to the Salento peninsula, the original 2013 infected zone. Satellite view loads real NASA imagery when online.</p>
         </div>
         <div class="view-toggle">
-          <button type="button" id="viewMapBtn" class="active">Map</button>
-          <button type="button" id="viewSatBtn">Satellite</button>
+          <button type="button" id="viewMapBtn">Map</button>
+          <button type="button" id="viewSatBtn" class="active">Satellite</button>
         </div>
       </div>
       <div class="locate-row">
@@ -756,7 +756,7 @@ footer{
   var locateStatus = document.getElementById('locateStatus');
   var viewMapBtn = document.getElementById('viewMapBtn');
   var viewSatBtn = document.getElementById('viewSatBtn');
-  var mapView = 'map';
+  var mapView = 'satellite';
   var userPoint = null; // {lat, lon}
   var satState = 'idle'; // idle | loading | loaded | failed
 
@@ -836,6 +836,7 @@ footer{
   }
   viewMapBtn.addEventListener('click', function(){ setView('map'); });
   viewSatBtn.addEventListener('click', function(){ setView('satellite'); });
+  setView('satellite');
 
   locateBtn.addEventListener('click', function(){
     if (!('geolocation' in navigator)){
@@ -931,7 +932,7 @@ footer{
   var dashMapNote = document.getElementById('dashMapNote');
   var dashViewMapBtn = document.getElementById('dashViewMapBtn');
   var dashViewSatBtn = document.getElementById('dashViewSatBtn');
-  var dashView = 'map';
+  var dashView = 'satellite';
   var dashSatState = 'idle';
 
   function drawDashMap(selectedIdx){
@@ -988,7 +989,7 @@ footer{
 
   renderDashSummary();
   renderZoneGrid();
-  drawDashMap();
+  setDashView('satellite');
 
   ids.forEach(function(id){ els[id].addEventListener('input', update); });
   update();
