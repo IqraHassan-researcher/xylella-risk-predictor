@@ -865,8 +865,8 @@ footer{
     var W_px = 320, H_px = 196;
     var padL = 38, padR = 14, padT = 14, padB = 34;
     var plotW = W_px - padL - padR, plotH = H_px - padT - padB;
-    var maxDist = 10000;
-    var steps = 60;
+    var maxDist = 40000;
+    var steps = 80;
     var pts = [];
     for (var i = 0; i <= steps; i++){
       var dm = (maxDist / steps) * i;
@@ -908,7 +908,7 @@ footer{
 
     svgParts.push('<line class="axis-line" x1="' + padL + '" y1="' + (padT+plotH) + '" x2="' + (padL+plotW) + '" y2="' + (padT+plotH) + '"/>');
     svgParts.push('<line class="axis-line" x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (padT+plotH) + '"/>');
-    [0, 2500, 5000, 7500, 10000].forEach(function(dm){
+    [0, 10000, 20000, 30000, 40000].forEach(function(dm){
       var x = X(dm);
       svgParts.push('<text x="' + x.toFixed(1) + '" y="' + (padT+plotH+12) + '" text-anchor="middle">' + (dm/1000) + 'km</text>');
     });
@@ -927,12 +927,15 @@ footer{
     // from Gallipoli (the index case) and their own modeled risk — not points
     // invented to fit the curve.
     var origin = ZONES[0];
-    ZONES.slice(1).forEach(function(z){
+    var zonePts = ZONES.slice(1).map(function(z){
       var dKm = haversineKm(origin.lat, origin.lon, z.lat, z.lon);
-      var dm2 = Math.min(dKm*1000, maxDist);
-      var px = X(dm2), py = Y(z.risk);
+      return { z: z, dm: Math.min(dKm*1000, maxDist) };
+    }).sort(function(a,b){ return a.dm - b.dm; });
+    zonePts.forEach(function(entry, idx){
+      var px = X(entry.dm), py = Y(entry.z.risk);
+      var dy = (idx % 2 === 0) ? -8 : 14;
       svgParts.push('<circle class="data-point" cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="3.2"/>');
-      svgParts.push('<text class="data-point-label" x="' + px.toFixed(1) + '" y="' + (py-6).toFixed(1) + '" text-anchor="middle">' + z.name + '</text>');
+      svgParts.push('<text class="data-point-label" x="' + px.toFixed(1) + '" y="' + (py+dy).toFixed(1) + '" text-anchor="middle">' + entry.z.name + '</text>');
     });
 
     svgParts.push('<circle class="marker-halo" cx="' + markerX.toFixed(1) + '" cy="' + markerY.toFixed(1) + '" r="9"/>');
