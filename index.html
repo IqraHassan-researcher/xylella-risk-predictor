@@ -342,6 +342,16 @@ svg.region-map{width:100%; height:auto; display:block; position:relative; z-inde
 .land-photo-credit{font-size:0.72rem; color:var(--ink-soft); margin-top:6px;}
 
 /* dashboard */
+.roadmap-section{padding-block:36px 8px;}
+.roadmap-section h2{font-size:1.5rem; margin-bottom:6px;}
+.roadmap-grid{display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:20px;}
+@media (max-width:700px){ .roadmap-grid{grid-template-columns:1fr;} }
+.roadmap-card{background:var(--card); border:1px solid var(--line); border-radius:4px; padding:20px;}
+.roadmap-card h3{font-size:0.95rem; margin-bottom:10px;}
+.roadmap-card ul{margin:0; padding-left:18px;}
+.roadmap-card li{font-size:0.85rem; color:var(--ink-soft); margin-bottom:7px; line-height:1.5;}
+.roadmap-card li strong{color:var(--ink);}
+
 .factors-section{padding-block:40px 8px;}
 .factors-section h2{font-size:1.5rem; margin-bottom:6px;}
 .factors-grid{
@@ -554,6 +564,35 @@ footer{
       <div class="stat"><b>&minus;4.5&deg;C</b><span>winter minimum lethal to the bacterium (EFSA)</span></div>
     </div>
     <p class="photo-credit">Photo: ripening olives on a healthy branch &mdash; provided by the site author.</p>
+  </div>
+</section>
+
+<section class="roadmap-section">
+  <div class="wrap">
+    <div class="eyebrow" style="color:var(--rust);">Prototype presentation &mdash; not a deployed system</div>
+    <h2>Where we'll apply machine learning, and what data it needs</h2>
+    <p class="sub">This page is a working prototype built on a hand-set formula (see below). Here is the plan for turning it into a real, trained model.</p>
+    <div class="roadmap-grid">
+      <div class="roadmap-card">
+        <h3>Target sites for the ML model</h3>
+        <ul>
+          <li><strong>Gallipoli</strong> &mdash; the 2013 index case</li>
+          <li><strong>Alezio, Nard&ograve;, Galatone, Taviano</strong> &mdash; the original demarcated infected zone</li>
+          <li><strong>Lecce</strong> &mdash; the northern edge of the containment zone, where spread is still active</li>
+          <li>Region: <strong>Salento peninsula, Lecce province, Puglia, Italy</strong> &mdash; the area we are specifically targeting for this prototype</li>
+        </ul>
+      </div>
+      <div class="roadmap-card">
+        <h3>Data we would need to collect</h3>
+        <ul>
+          <li><strong>Satellite imagery</strong> &mdash; Sentinel-2 / Landsat NDVI and canopy-stress time series, to detect declining trees automatically</li>
+          <li><strong>Climate records</strong> &mdash; ECMWF/Copernicus daily temperature, humidity and wind, per site, per day</li>
+          <li><strong>Outbreak registries</strong> &mdash; EFSA and EPPO confirmed-case locations and dates, as labeled training examples</li>
+          <li><strong>Vector monitoring</strong> &mdash; field trap counts for the meadow spittlebug, by season</li>
+          <li><strong>Land-use maps</strong> &mdash; olive monoculture density and irrigation/drought records per parcel</li>
+        </ul>
+      </div>
+    </div>
   </div>
 </section>
 
