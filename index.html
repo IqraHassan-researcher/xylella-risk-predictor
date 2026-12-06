@@ -346,6 +346,17 @@ svg.region-map{width:100%; height:auto; display:block; position:relative; z-inde
 .land-photo-row figcaption{font-size:0.75rem; color:var(--ink-soft); margin-top:6px;}
 
 /* dashboard */
+.program-section{padding-block:36px 8px;}
+.program-section h2{font-size:1.5rem; margin-bottom:6px;}
+.program-grid{display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:20px;}
+@media (max-width:700px){ .program-grid{grid-template-columns:1fr;} }
+.program-card{background:var(--card); border:1px solid var(--line); border-radius:4px; padding:20px;}
+.program-card.dark{background:var(--olive-dark); color:#fff;}
+.program-card h3{font-size:0.95rem; margin-bottom:8px; color:var(--ink);}
+.program-card.dark h3{color:#fff;}
+.program-card p{font-size:0.85rem; color:var(--ink-soft); margin:0; line-height:1.55;}
+.program-card.dark p{color:#e4ddcb;}
+
 .roadmap-section{padding-block:36px 8px;}
 .roadmap-section h2{font-size:1.5rem; margin-bottom:6px;}
 .roadmap-grid{display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:20px;}
@@ -560,7 +571,7 @@ footer{
 
 <section class="hero">
   <div class="wrap">
-    <div class="eyebrow">Prototype &middot; plant health &middot; vector-borne bacterial disease</div>
+    <div class="eyebrow">LERH Program &middot; natural &amp; agri-food resource management</div>
     <h1>Machine Learning on Bacteria<br>Spread Risk in Olive Grove Land</h1>
     <p style="font-size:0.78rem; color:#d8cdb2; max-width:60ch;"><strong>Note:</strong> this is a prototype.</p>
     <p><em>Xylella fastidiosa</em> is a bacterium that clogs a tree's water-conducting vessels, causing Olive Quick Decline Syndrome. Since its 2013 detection in Puglia, Italy, it has killed or severely damaged an estimated 21 million olive trees and pushed regional olive oil output down by more than 65%. It spreads locally on the wings of the meadow spittlebug (<em>Philaenus spumarius</em>) and over longer distances in infected planting material, with no cure once a tree is infected.</p>
@@ -570,6 +581,28 @@ footer{
       <div class="stat"><b>&minus;4.5&deg;C</b><span>winter minimum lethal to the bacterium (EFSA)</span></div>
     </div>
     <p class="photo-credit">Photo: ripening olives on a healthy branch &mdash; provided by the site author.</p>
+  </div>
+</section>
+
+<section class="program-section">
+  <div class="wrap">
+    <div class="eyebrow">About the LERH program</div>
+    <h2>Understanding ecosystems, training people to manage them</h2>
+    <div class="program-grid">
+      <div class="program-card">
+        <h3>What LERH studies</h3>
+        <p>The processes governing natural and agricultural ecosystems, and their relationship with economic and social processes &mdash; with special attention to environmental and climate change dynamics.</p>
+      </div>
+      <div class="program-card">
+        <h3>Who it trains</h3>
+        <p>Leaders, researchers and practitioners in integrated strategies for managing natural and food resources.</p>
+      </div>
+      <div class="program-card dark" style="grid-column:1 / -1;">
+        <h3>Why it matters</h3>
+        <p>To promote sustainable rural and agri-food development and ensure the broadest possible social benefits.</p>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:16px;">This prototype is one applied case: an ecosystem process (bacterial spread, climate, a vector insect) interacting with an agri-food system (olive groves, rural livelihoods, regional economy) &mdash; exactly the integration LERH trains people to manage.</p>
   </div>
 </section>
 
