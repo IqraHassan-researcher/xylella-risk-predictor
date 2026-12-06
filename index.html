@@ -596,6 +596,27 @@ footer{
           <li><strong>Land-use maps</strong> &mdash; olive monoculture density and irrigation/drought records per parcel</li>
         </ul>
       </div>
+      <div class="roadmap-card">
+        <h3>Weights used in this prototype study</h3>
+        <ul>
+          <li><strong>w_dist = 2.4</strong> &mdash; distance from a known outbreak</li>
+          <li><strong>w_climate = 2.2</strong> &mdash; winter/summer climate suitability</li>
+          <li><strong>w_vector = 1.4</strong> &mdash; humidity, vegetation, wind (vector activity)</li>
+          <li><strong>w_host = 1.1</strong> &mdash; monoculture density and tree water stress</li>
+          <li><strong>bias = &minus;3.1</strong> &mdash; baseline offset before any factor is applied</li>
+        </ul>
+        <p style="font-size:0.72rem; color:var(--ink-soft); margin-top:8px;">Hand-set from published thresholds, not fitted to data. A trained model would learn these from the labeled dataset listed to the left.</p>
+      </div>
+      <div class="roadmap-card">
+        <h3>Sites where this data is easily available</h3>
+        <ul>
+          <li><strong>emergenzaxylella.it</strong> &mdash; Italy's official Xylella emergency portal, demarcated-zone maps</li>
+          <li><strong>EFSA Open Data Portal</strong> &mdash; published risk assessments and outbreak data</li>
+          <li><strong>EPPO Global Database</strong> &mdash; international plant-pest reporting, free to browse</li>
+          <li><strong>Copernicus Open Access Hub</strong> &mdash; free Sentinel-2 satellite imagery and climate reanalysis</li>
+          <li><strong>NASA Earthdata / GIBS</strong> &mdash; free global satellite imagery (already used live on this page)</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
