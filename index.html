@@ -183,7 +183,28 @@ input[type="range"]{
 }
 .chart-card h3{font-size:0.95rem; margin-bottom:2px;}
 .chart-card .caption{color:var(--ink-soft); font-size:0.78rem; margin-bottom:8px;}
-svg.chart{width:100%; height:auto; display:block; overflow:visible;}
+.chart-card{position:relative;}
+svg.chart{width:100%; height:auto; display:block; overflow:visible; cursor:crosshair;}
+.chart-tooltip{
+  position:absolute;
+  pointer-events:none;
+  background:var(--ink);
+  color:var(--bg);
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.72rem;
+  padding:4px 8px;
+  border-radius:3px;
+  transform:translate(-50%,-130%);
+  white-space:nowrap;
+  opacity:0;
+  transition:opacity 0.1s;
+  z-index:2;
+}
+.chart-tooltip.show{opacity:1;}
+.hover-line{stroke:var(--ink-soft); stroke-width:1; stroke-dasharray:3 3; opacity:0;}
+.hover-line.show{opacity:0.7;}
+.score{transition:color 0.3s;}
+.zc-bar .fill{transition:width 0.5s ease;}
 .chart text{font-family:'JetBrains Mono',monospace; font-size:9px; fill:var(--ink-soft);}
 .map-label{font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:500; paint-order:stroke; stroke:var(--card); stroke-width:3px; fill:var(--ink);}
 .axis-line{stroke:var(--line); stroke-width:1;}
@@ -248,7 +269,29 @@ svg.chart{width:100%; height:auto; display:block; overflow:visible;}
   height:100%;
   object-fit:cover;
   display:none;
+  opacity:0;
+  transition:opacity 0.6s ease;
 }
+.sat-img.show{display:block; opacity:1;}
+.map-loading{
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:10px;
+  color:#cfd8c2;
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.78rem;
+  background:linear-gradient(135deg,#17210f,#0e1709);
+}
+.map-loading[hidden]{display:none;}
+.spinner{
+  width:22px; height:22px;
+  border-radius:50%;
+  border:2.5px solid rgba(255,255,255,0.25);
+  border-top-color:var(--rust);
+  animation:spin 0.8s linear infinite;
+}
+@keyframes spin{ to{ transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce){ .spinner{animation:none;} .sat-img{transition:none;} }
 svg.region-map{width:100%; height:auto; display:block; position:relative; z-index:1;}
 .map-src-note{font-size:0.68rem; color:var(--ink-soft); margin-top:6px;}
 
@@ -290,9 +333,13 @@ svg.region-map{width:100%; height:auto; display:block; position:relative; z-inde
   gap:10px;
   min-width:0;
   cursor:pointer;
-  transition:border-color 0.15s;
+  transition:border-color 0.15s, transform 0.15s, box-shadow 0.15s;
 }
+.zone-card:hover{transform:translateY(-2px); box-shadow:0 6px 18px -8px rgba(0,0,0,0.25);}
 .zone-card:hover, .zone-card.selected{border-color:var(--olive);}
+.zone-card.selected{box-shadow:0 6px 18px -8px rgba(0,0,0,0.3);}
+.locate-btn{transition:transform 0.1s, box-shadow 0.15s;}
+.locate-btn:hover:not(:disabled){transform:translateY(-1px); box-shadow:0 4px 12px -4px rgba(166,85,44,0.5);}
 .zone-card .zc-top{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
 .zone-card h4{font-family:'Fraunces',serif; font-size:1.05rem; margin:0;}
 .zone-card .zc-sub{font-size:0.72rem; color:var(--ink-soft);}
@@ -393,13 +440,10 @@ footer{
       <div>
         <div class="map-frame" style="margin-bottom:6px;">
           <img class="sat-img" id="satImgDash" alt="NASA satellite imagery of the Salento peninsula">
+          <div class="map-loading" id="dashMapLoading"><span class="spinner"></span>Loading real NASA satellite imagery&hellip;</div>
           <svg class="region-map" id="dashMap" viewBox="0 0 400 520"></svg>
         </div>
-        <p class="map-src-note" id="dashMapNote">Map view: illustrated, approximate positions only.</p>
-        <div class="view-toggle" style="margin-top:8px;">
-          <button type="button" id="dashViewMapBtn">Map</button>
-          <button type="button" id="dashViewSatBtn" class="active">Satellite</button>
-        </div>
+        <p class="map-src-note" id="dashMapNote">Loading satellite imagery&hellip;</p>
         <div class="legend" style="margin-top:10px;">
           <span><span class="dot" style="background:var(--low)"></span>Low risk zone</span>
           <span><span class="dot" style="background:var(--med)"></span>Medium risk zone</span>
@@ -422,10 +466,6 @@ footer{
           <h3>Locate the grove</h3>
           <p class="caption">Zoomed to the Salento peninsula, the original 2013 infected zone. Satellite view loads real NASA imagery when online.</p>
         </div>
-        <div class="view-toggle">
-          <button type="button" id="viewMapBtn">Map</button>
-          <button type="button" id="viewSatBtn" class="active">Satellite</button>
-        </div>
       </div>
       <div class="locate-row">
         <button type="button" class="locate-btn" id="locateBtn">Detect my location</button>
@@ -433,9 +473,10 @@ footer{
       </div>
       <div class="map-frame">
         <img class="sat-img" id="satImg" alt="NASA satellite imagery of the Salento peninsula">
+        <div class="map-loading" id="mapLoading"><span class="spinner"></span>Loading real NASA satellite imagery&hellip;</div>
         <svg class="region-map" id="regionMap" viewBox="0 0 400 520"></svg>
       </div>
-      <p class="map-src-note" id="mapSrcNote">Map view: illustrated, approximate positions only.</p>
+      <p class="map-src-note" id="mapSrcNote">Loading satellite imagery&hellip;</p>
       <div class="legend">
         <span><span class="dot" style="background:var(--high)"></span>Known outbreak town (2013 infected zone)</span>
         <span><span class="dot" style="background:var(--olive-dark)"></span>Your grove (detected)</span>
@@ -498,6 +539,7 @@ footer{
           <h3>Risk vs. distance from outbreak</h3>
           <p class="caption">Other factors held at current slider values &middot; your site marked</p>
           <svg class="chart" id="distChart" viewBox="0 0 320 180"></svg>
+          <div class="chart-tooltip" id="chartTooltip"></div>
         </div>
       </div>
     </div>
@@ -680,8 +722,37 @@ footer{
     svgParts.push('<path class="risk-fill" d="' + fillPath + '"/>');
     svgParts.push('<path class="risk-curve" d="' + linePath + '"/>');
     svgParts.push('<circle class="marker" cx="' + markerX.toFixed(1) + '" cy="' + markerY.toFixed(1) + '" r="4.5"/>');
+    svgParts.push('<line class="hover-line" id="hoverLine" x1="0" y1="' + padT + '" x2="0" y2="' + (padT+plotH) + '"/>');
+    svgParts.push('<circle class="marker" id="hoverDot" cx="0" cy="0" r="4" opacity="0"/>');
     chartSvg.setAttribute('viewBox', '0 0 ' + W_px + ' ' + H_px);
     chartSvg.innerHTML = svgParts.join('');
+
+    var tooltip = document.getElementById('chartTooltip');
+    var hoverLine = document.getElementById('hoverLine');
+    var hoverDot = document.getElementById('hoverDot');
+    chartSvg.onmousemove = function(evt){
+      var rect = chartSvg.getBoundingClientRect();
+      var scale = W_px / rect.width;
+      var px = (evt.clientX - rect.left) * scale;
+      var dm = Math.max(0, Math.min(maxDist, ((px - padL) / plotW) * maxDist));
+      var r = riskScore(dm, vals.winter, vals.summer, vals.humidity, vals.veg, vals.wind);
+      var x = X(dm), y = Y(r);
+      hoverLine.setAttribute('x1', x.toFixed(1));
+      hoverLine.setAttribute('x2', x.toFixed(1));
+      hoverLine.classList.add('show');
+      hoverDot.setAttribute('cx', x.toFixed(1));
+      hoverDot.setAttribute('cy', y.toFixed(1));
+      hoverDot.setAttribute('opacity', '1');
+      tooltip.textContent = (dm >= 1000 ? (dm/1000).toFixed(1)+'km' : Math.round(dm)+'m') + ' → ' + Math.round(r*100) + '% risk';
+      tooltip.style.left = (x / W_px * 100) + '%';
+      tooltip.style.top = (y / H_px * 100) + '%';
+      tooltip.classList.add('show');
+    };
+    chartSvg.onmouseleave = function(){
+      hoverLine.classList.remove('show');
+      hoverDot.setAttribute('opacity', '0');
+      tooltip.classList.remove('show');
+    };
   }
 
   function update(){
@@ -752,59 +823,21 @@ footer{
 
   var regionMap = document.getElementById('regionMap');
   var satImg = document.getElementById('satImg');
+  var mapLoading = document.getElementById('mapLoading');
   var mapSrcNote = document.getElementById('mapSrcNote');
   var locateBtn = document.getElementById('locateBtn');
   var locateStatus = document.getElementById('locateStatus');
-  var viewMapBtn = document.getElementById('viewMapBtn');
-  var viewSatBtn = document.getElementById('viewSatBtn');
-  var mapView = 'satellite';
   var userPoint = null; // {lat, lon}
   var satState = 'idle'; // idle | loading | loaded | failed
 
-  // stylized Salento peninsula outline (illustrative, not accurate coastline)
-  var LAND_PATH = 'M 60 10 L 340 10 L 360 60 L 330 140 L 350 220 L 300 300 L 310 380 L 250 460 L 190 510 L 150 470 L 170 390 L 110 320 L 130 240 L 70 160 L 90 80 Z';
-
-  function seededRand(seed){
-    var x = Math.sin(seed) * 10000;
-    return x - Math.floor(x);
-  }
-
   function drawMap(){
     var parts = [];
-    parts.push('<defs><clipPath id="landClip"><path d="' + LAND_PATH + '"/></clipPath></defs>');
-
-    if (mapView === 'satellite' && satState === 'loaded'){
-      // real NASA imagery is behind the SVG (the <img>); draw markers only.
-      mapSrcNote.textContent = 'Satellite view: NASA GIBS, VIIRS true-color, 2023-07-15.';
-    } else if (mapView === 'satellite'){
-      parts.push('<rect width="' + MAP_W + '" height="' + MAP_H + '" fill="#1c2b14"/>');
-      parts.push('<g clip-path="url(#landClip)">');
-      parts.push('<rect width="' + MAP_W + '" height="' + MAP_H + '" fill="#3a4d22"/>');
-      for (var i = 0; i < 160; i++){
-        var rx = seededRand(i*7.1) * MAP_W;
-        var ry = seededRand(i*3.3+1) * MAP_H;
-        var r = 1.5 + seededRand(i*5.9+2) * 3.5;
-        var tone = seededRand(i*2.1+3);
-        var fill = tone < 0.5 ? '#4f6a2c' : (tone < 0.8 ? '#5e7a36' : '#2e3f1b');
-        parts.push('<circle cx="' + rx.toFixed(1) + '" cy="' + ry.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + fill + '" opacity="0.8"/>');
-      }
-      parts.push('</g>');
-      parts.push('<path d="' + LAND_PATH + '" fill="none" stroke="#0e1709" stroke-width="2"/>');
-      mapSrcNote.textContent = satState === 'failed'
-        ? 'Satellite view: illustrated fallback — NASA imagery could not load (offline or blocked).'
-        : 'Satellite view: loading NASA imagery… showing illustrated fallback for now.';
+    if (satState === 'loaded'){
+      mapSrcNote.innerHTML = 'Real imagery: <strong>NASA GIBS</strong>, VIIRS true-color, captured 2023-07-15. <a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">Source &amp; credit</a>';
+    } else if (satState === 'failed'){
+      mapSrcNote.textContent = 'NASA imagery could not load right now (offline or blocked) — markers only shown below.';
     } else {
-      parts.push('<rect width="' + MAP_W + '" height="' + MAP_H + '" fill="color-mix(in srgb, var(--olive) 10%, var(--bg-alt))"/>');
-      parts.push('<path d="' + LAND_PATH + '" fill="var(--bg-alt)" stroke="var(--line)" stroke-width="2"/>');
-      parts.push('<g clip-path="url(#landClip)" opacity="0.5">');
-      for (var gx = 0; gx < MAP_W; gx += 20){
-        parts.push('<line x1="' + gx + '" y1="0" x2="' + gx + '" y2="' + MAP_H + '" stroke="var(--line)" stroke-width="0.5"/>');
-      }
-      for (var gy = 0; gy < MAP_H; gy += 20){
-        parts.push('<line x1="0" y1="' + gy + '" x2="' + MAP_W + '" y2="' + gy + '" stroke="var(--line)" stroke-width="0.5"/>');
-      }
-      parts.push('</g>');
-      mapSrcNote.textContent = 'Map view: illustrated, approximate positions only.';
+      mapSrcNote.textContent = 'Loading real satellite imagery from NASA GIBS…';
     }
 
     OUTBREAK_POINTS.forEach(function(p){
@@ -824,22 +857,14 @@ footer{
     regionMap.innerHTML = parts.join('');
   }
 
-  function setView(v){
-    mapView = v;
-    viewMapBtn.classList.toggle('active', v === 'map');
-    viewSatBtn.classList.toggle('active', v === 'satellite');
-    satImg.style.display = (v === 'satellite' && satState === 'loaded') ? 'block' : 'none';
-    if (v === 'satellite' && satState === 'idle'){
-      satState = 'loading';
-      satImg.onload = function(){ satState = 'loaded'; satImg.style.display = 'block'; drawMap(); };
-      satImg.onerror = function(){ satState = 'failed'; satImg.style.display = 'none'; drawMap(); };
-      satImg.src = GIBS_URL;
-    }
+  function loadSatellite(){
+    satState = 'loading';
     drawMap();
+    satImg.onload = function(){ satState = 'loaded'; satImg.classList.add('show'); mapLoading.hidden = true; drawMap(); };
+    satImg.onerror = function(){ satState = 'failed'; mapLoading.hidden = true; drawMap(); };
+    satImg.src = GIBS_URL;
   }
-  viewMapBtn.addEventListener('click', function(){ setView('map'); });
-  viewSatBtn.addEventListener('click', function(){ setView('satellite'); });
-  setView('satellite');
+  loadSatellite();
 
   locateBtn.addEventListener('click', function(){
     if (!('geolocation' in navigator)){
@@ -932,35 +957,18 @@ footer{
 
   var dashMap = document.getElementById('dashMap');
   var satImgDash = document.getElementById('satImgDash');
+  var dashMapLoading = document.getElementById('dashMapLoading');
   var dashMapNote = document.getElementById('dashMapNote');
-  var dashViewMapBtn = document.getElementById('dashViewMapBtn');
-  var dashViewSatBtn = document.getElementById('dashViewSatBtn');
-  var dashView = 'satellite';
   var dashSatState = 'idle';
 
   function drawDashMap(selectedIdx){
     var parts = [];
-    parts.push('<defs><clipPath id="landClip2"><path d="' + LAND_PATH + '"/></clipPath></defs>');
-    if (dashView === 'satellite' && dashSatState === 'loaded'){
-      dashMapNote.textContent = 'Satellite view: NASA GIBS, VIIRS true-color, 2023-07-15.';
-    } else if (dashView === 'satellite'){
-      parts.push('<rect width="' + MAP_W + '" height="' + MAP_H + '" fill="#1c2b14"/>');
-      parts.push('<g clip-path="url(#landClip2)"><rect width="' + MAP_W + '" height="' + MAP_H + '" fill="#3a4d22"/>');
-      for (var i = 0; i < 160; i++){
-        var rx = seededRand(i*7.1+50) * MAP_W, ry = seededRand(i*3.3+51) * MAP_H;
-        var r = 1.5 + seededRand(i*5.9+52) * 3.5;
-        var tone = seededRand(i*2.1+53);
-        var fill = tone < 0.5 ? '#4f6a2c' : (tone < 0.8 ? '#5e7a36' : '#2e3f1b');
-        parts.push('<circle cx="' + rx.toFixed(1) + '" cy="' + ry.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + fill + '" opacity="0.8"/>');
-      }
-      parts.push('</g><path d="' + LAND_PATH + '" fill="none" stroke="#0e1709" stroke-width="2"/>');
-      dashMapNote.textContent = dashSatState === 'failed'
-        ? 'Satellite view: illustrated fallback — NASA imagery could not load (offline or blocked).'
-        : 'Satellite view: loading NASA imagery… showing illustrated fallback for now.';
+    if (dashSatState === 'loaded'){
+      dashMapNote.innerHTML = 'Real imagery: <strong>NASA GIBS</strong>, VIIRS true-color, captured 2023-07-15. <a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">Source &amp; credit</a>';
+    } else if (dashSatState === 'failed'){
+      dashMapNote.textContent = 'NASA imagery could not load right now (offline or blocked) — markers only shown below.';
     } else {
-      parts.push('<rect width="' + MAP_W + '" height="' + MAP_H + '" fill="color-mix(in srgb, var(--olive) 10%, var(--bg-alt))"/>');
-      parts.push('<path d="' + LAND_PATH + '" fill="var(--bg-alt)" stroke="var(--line)" stroke-width="2"/>');
-      dashMapNote.textContent = 'Map view: illustrated, approximate positions only.';
+      dashMapNote.textContent = 'Loading real satellite imagery from NASA GIBS…';
     }
     ZONES.forEach(function(z, i){
       var xy = project(z.lat, z.lon);
@@ -975,25 +983,17 @@ footer{
     dashMap.innerHTML = parts.join('');
   }
 
-  function setDashView(v){
-    dashView = v;
-    dashViewMapBtn.classList.toggle('active', v === 'map');
-    dashViewSatBtn.classList.toggle('active', v === 'satellite');
-    satImgDash.style.display = (v === 'satellite' && dashSatState === 'loaded') ? 'block' : 'none';
-    if (v === 'satellite' && dashSatState === 'idle'){
-      dashSatState = 'loading';
-      satImgDash.onload = function(){ dashSatState = 'loaded'; satImgDash.style.display = 'block'; drawDashMap(); };
-      satImgDash.onerror = function(){ dashSatState = 'failed'; satImgDash.style.display = 'none'; drawDashMap(); };
-      satImgDash.src = GIBS_URL;
-    }
+  function loadDashSatellite(){
+    dashSatState = 'loading';
     drawDashMap();
+    satImgDash.onload = function(){ dashSatState = 'loaded'; satImgDash.classList.add('show'); dashMapLoading.hidden = true; drawDashMap(); };
+    satImgDash.onerror = function(){ dashSatState = 'failed'; dashMapLoading.hidden = true; drawDashMap(); };
+    satImgDash.src = GIBS_URL;
   }
-  dashViewMapBtn.addEventListener('click', function(){ setDashView('map'); });
-  dashViewSatBtn.addEventListener('click', function(){ setDashView('satellite'); });
 
   renderDashSummary();
   renderZoneGrid();
-  setDashView('satellite');
+  loadDashSatellite();
 
   ids.forEach(function(id){ els[id].addEventListener('input', update); });
   update();
