@@ -357,6 +357,11 @@ svg.region-map{width:100%; height:auto; display:block; position:relative; z-inde
 .program-card p{font-size:0.85rem; color:var(--ink-soft); margin:0; line-height:1.55;}
 .program-card.dark p{color:#e4ddcb;}
 
+.climate-section{padding-block:36px 8px;}
+.climate-section h2{font-size:1.5rem; margin-bottom:6px;}
+.climate-row{display:flex; flex-wrap:wrap; gap:16px; margin-top:20px;}
+.climate-row .stat{flex:1 1 220px;}
+
 .roadmap-section{padding-block:36px 8px;}
 .roadmap-section h2{font-size:1.5rem; margin-bottom:6px;}
 .roadmap-grid{display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:20px;}
@@ -603,6 +608,20 @@ footer{
       </div>
     </div>
     <p class="sub" style="margin-top:16px;">This prototype is one applied case: an ecosystem process (bacterial spread, climate, a vector insect) interacting with an agri-food system (olive groves, rural livelihoods, regional economy) &mdash; exactly the integration LERH trains people to manage.</p>
+  </div>
+</section>
+
+<section class="climate-section">
+  <div class="wrap">
+    <div class="eyebrow">Climate change dynamics</div>
+    <h2>Why climate change is central to this model</h2>
+    <p class="sub">The winter-survival term in the risk formula is the single most climate-sensitive input in the entire model.</p>
+    <div class="climate-row">
+      <div class="stat"><b>&minus;4.5&deg;C</b><span>winter threshold below which the bacterium dies off &mdash; a line that moves as winters warm</span></div>
+      <div class="stat"><b>&uarr; range</b><span>milder winters let the bacterium overwinter farther north and at higher elevations than it currently can</span></div>
+      <div class="stat"><b>&uarr; vector season</b><span>warmer springs lengthen the active period for the spittlebug vector, raising cumulative spread opportunity</span></div>
+    </div>
+    <p class="sub" style="margin-top:18px;">EFSA's own pest risk assessments for Xylella fastidiosa explicitly model climate scenarios, because the bacterium's geographic ceiling is set by cold winters, not by host availability &mdash; olive trees grow across all of Europe. As the climate warms, the formula's <code class="mono">climate_suitability</code> term rises for any given location, independent of distance from today's outbreak zones. That is why this is framed as a climate-change case study, not only a plant-disease one: the same mechanism driving agricultural risk here is a direct, measurable consequence of a warming climate, exactly the kind of coupled natural/economic process LERH is built to study.</p>
   </div>
 </section>
 
