@@ -340,6 +340,10 @@ svg.region-map{width:100%; height:auto; display:block; position:relative; z-inde
   margin-top:20px;
 }
 .land-photo-credit{font-size:0.72rem; color:var(--ink-soft); margin-top:6px;}
+.land-photo-row{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:20px;}
+@media (max-width:600px){ .land-photo-row{grid-template-columns:1fr;} }
+.land-photo-row img{width:100%; height:260px; object-fit:cover; border-radius:4px;}
+.land-photo-row figcaption{font-size:0.75rem; color:var(--ink-soft); margin-top:6px;}
 
 /* dashboard */
 .roadmap-section{padding-block:36px 8px;}
@@ -820,8 +824,16 @@ footer{
   <div class="wrap">
     <h2>How the outbreak has reshaped the land</h2>
     <p class="sub">Beyond individual trees, the epidemic has measurable effects on land use and local climate across Puglia.</p>
-    <img class="land-photo" src="images/grove-path.jpg" alt="Centuries-old olive grove with dry-stone walls in Puglia, Italy">
-    <p class="land-photo-credit">Photo: traditional olive grove, Puglia &mdash; provided by the site author.</p>
+    <div class="land-photo-row">
+      <figure style="margin:0;">
+        <img src="images/grove-path.jpg" alt="Centuries-old traditional olive grove with dry-stone walls, Puglia, Italy">
+        <figcaption>Before: a traditional, living olive grove in Puglia. Photo provided by the site author.</figcaption>
+      </figure>
+      <figure style="margin:0;">
+        <img src="images/dead-grove.jpg" alt="Bare, dead olive trees after Olive Quick Decline Syndrome, standing in a field">
+        <figcaption>After: bare, dead olive trees following Olive Quick Decline Syndrome. Photo provided by the site author.</figcaption>
+      </figure>
+    </div>
     <div class="stat-row">
       <div class="stat"><b>8,000 ha</b><span>olive trees affected in the initial 2013 outbreak (EFSA)</span></div>
       <div class="stat"><b>&ge;5 km</b><span>minimum buffer zone required around the infected zone under EU Reg. 2020/1201</span></div>
