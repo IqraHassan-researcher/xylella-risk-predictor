@@ -589,6 +589,13 @@ footer{
   </div>
 </section>
 
+<section class="factors-section" style="padding-bottom:8px;">
+  <div class="wrap">
+    <div class="eyebrow">Objective of the study</div>
+    <h2 style="font-size:1.4rem; line-height:1.5; max-width:70ch;">The objective of this study is to develop a transparent, data-driven method for predicting <em>Xylella fastidiosa</em> spread risk in olive groves &mdash; combining climate, vector-activity and land-use factors &mdash; so that intervention can happen before visible symptoms appear, reducing tree loss and protecting rural livelihoods across the Salento peninsula.</h2>
+  </div>
+</section>
+
 <section class="factors-section">
   <div class="wrap">
     <h2>What drives the risk score</h2>
@@ -898,6 +905,35 @@ footer{
           <li><a href="https://dataspace.copernicus.eu" target="_blank" rel="noopener"><strong>Copernicus Data Space Ecosystem</strong></a> &mdash; free, but requires a free account.</li>
           <li><a href="https://www.earthdata.nasa.gov/gibs" target="_blank" rel="noopener"><strong>NASA Earthdata / GIBS</strong></a> &mdash; genuinely open, no login &mdash; the imagery already used on this page.</li>
         </ul>
+      </div>
+    </div>
+
+    <h3 style="font-size:1.1rem; margin-top:40px; margin-bottom:6px;">How the training would actually work</h3>
+    <p class="sub">A step-by-step path from today's hand-set formula to a model that helps reduce real outbreaks.</p>
+    <div class="factor-list" style="margin-top:20px;">
+      <div class="factor-item">
+        <span class="factor-num">1</span>
+        <div><h4>Build labeled examples from outbreak history</h4><p>Every EFSA/EPPO confirmed-infection record becomes a positive example; every surveyed, still-clean parcel in the same region becomes a negative one &mdash; each tagged with its location, date, and the climate/vector/host conditions at that time.</p></div>
+      </div>
+      <div class="factor-item">
+        <span class="factor-num">2</span>
+        <div><h4>Train on the past, test on what happened next</h4><p>Train the model on confirmed cases up to a cutoff year, then check it against outbreaks confirmed afterward &mdash; a temporal split, not a random one, so the model is judged on real forecasting, not hindsight.</p></div>
+      </div>
+      <div class="factor-item">
+        <span class="factor-num">3</span>
+        <div><h4>Combine a tabular model with satellite time series</h4><p>A gradient-boosted tree model (e.g. XGBoost) on the five tabular factors, combined with a model reading NDVI canopy-stress trends from Sentinel-2 imagery over time &mdash; catching early decline before it is visible on the ground.</p></div>
+      </div>
+      <div class="factor-item">
+        <span class="factor-num">4</span>
+        <div><h4>Output a risk map, not a single number</h4><p>Score every parcel in the region, not just the six zones shown here, producing a continuously updated map of where infection is most likely to appear next.</p></div>
+      </div>
+      <div class="factor-item">
+        <span class="factor-num">5</span>
+        <div><h4>Use the map to act before infection spreads</h4><p>Direct limited inspection and lab-testing resources to the highest-risk uninfected parcels first, place buffer zones where the model says spread is likeliest rather than a uniform radius, and remove confirmed-infected trees before the next vector season begins.</p></div>
+      </div>
+      <div class="factor-item">
+        <span class="factor-num">6</span>
+        <div><h4>Retrain every season</h4><p>Each new confirmed case or cleared survey becomes a new training example, so the model's picture of the outbreak sharpens year over year instead of staying fixed.</p></div>
       </div>
     </div>
   </div>
