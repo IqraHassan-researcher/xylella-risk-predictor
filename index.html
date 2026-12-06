@@ -589,87 +589,10 @@ footer{
   </div>
 </section>
 
-<section class="climate-section">
-  <div class="wrap">
-    <div class="eyebrow">Climate change dynamics</div>
-    <h2>Why climate change is central to this model</h2>
-    <p class="sub">The winter-survival term in the risk formula is the single most climate-sensitive input in the entire model.</p>
-    <div class="climate-row">
-      <div class="stat"><b>&minus;4.5&deg;C</b><span>winter threshold below which the bacterium dies off &mdash; a line that moves as winters warm</span></div>
-      <div class="stat"><b>&uarr; range</b><span>milder winters let the bacterium overwinter farther north and at higher elevations than it currently can</span></div>
-      <div class="stat"><b>&uarr; vector season</b><span>warmer springs lengthen the active period for the spittlebug vector, raising cumulative spread opportunity</span></div>
-    </div>
-    <div class="factor-list" style="margin-top:24px;">
-      <div class="factor-item">
-        <span class="factor-num">1</span>
-        <div><h4>Cold winters, not host availability, set the ceiling</h4><p>EFSA's own pest risk assessments for Xylella fastidiosa explicitly model climate scenarios, because olive trees already grow across all of Europe &mdash; only cold winters hold the bacterium back.</p></div>
-      </div>
-      <div class="factor-item">
-        <span class="factor-num">2</span>
-        <div><h4>Warming raises risk everywhere, not just near outbreaks</h4><p>As the climate warms, the formula's <code class="mono">climate_suitability</code> term rises for any given location &mdash; independent of distance from today's outbreak zones.</p></div>
-      </div>
-      <div class="factor-item">
-        <span class="factor-num">3</span>
-        <div><h4>A climate-change case study, not only a plant-disease one</h4><p>The same mechanism driving agricultural risk here is a direct, measurable consequence of a warming climate &mdash; exactly the kind of coupled natural/economic process LERH is built to study.</p></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="roadmap-section">
-  <div class="wrap">
-    <div class="eyebrow" style="color:var(--rust);">Prototype presentation &mdash; not a deployed system</div>
-    <h2>Where we'll apply machine learning, and what data it needs</h2>
-    <p class="sub">This page is a working prototype built on a hand-set formula (see below). Here is the plan for turning it into a real, trained model.</p>
-    <div class="roadmap-grid">
-      <div class="roadmap-card">
-        <h3>Target sites for the ML model</h3>
-        <ul>
-          <li><strong>Gallipoli</strong> &mdash; the 2013 index case</li>
-          <li><strong>Alezio, Nard&ograve;, Galatone, Taviano</strong> &mdash; the original demarcated infected zone</li>
-          <li><strong>Lecce</strong> &mdash; the northern edge of the containment zone, where spread is still active</li>
-          <li>Region: <strong>Salento peninsula, Lecce province, Puglia, Italy</strong> &mdash; the area we are specifically targeting for this prototype</li>
-        </ul>
-      </div>
-      <div class="roadmap-card">
-        <h3>Data we would need to collect</h3>
-        <ul>
-          <li><strong>Satellite imagery</strong> &mdash; Sentinel-2 / Landsat NDVI and canopy-stress time series, to detect declining trees automatically</li>
-          <li><strong>Climate records</strong> &mdash; ECMWF/Copernicus daily temperature, humidity and wind, per site, per day</li>
-          <li><strong>Outbreak registries</strong> &mdash; EFSA and EPPO confirmed-case locations and dates, as labeled training examples</li>
-          <li><strong>Vector monitoring</strong> &mdash; field trap counts for the meadow spittlebug, by season</li>
-          <li><strong>Land-use maps</strong> &mdash; olive monoculture density and irrigation/drought records per parcel</li>
-        </ul>
-      </div>
-      <div class="roadmap-card">
-        <h3>Weights used in this prototype study</h3>
-        <ul>
-          <li><strong>w_dist = 2.4</strong> &mdash; distance from a known outbreak</li>
-          <li><strong>w_climate = 2.2</strong> &mdash; winter/summer climate suitability</li>
-          <li><strong>w_vector = 1.4</strong> &mdash; humidity, vegetation, wind (vector activity)</li>
-          <li><strong>w_host = 1.1</strong> &mdash; monoculture density and tree water stress</li>
-          <li><strong>bias = &minus;3.1</strong> &mdash; baseline offset before any factor is applied</li>
-        </ul>
-        <p style="font-size:0.72rem; color:var(--ink-soft); margin-top:8px;">Hand-set from published thresholds, not fitted to data. A trained model would learn these from the labeled dataset listed to the left.</p>
-      </div>
-      <div class="roadmap-card">
-        <h3>Data source sites</h3>
-        <ul>
-          <li><a href="https://www.emergenzaxylella.it" target="_blank" rel="noopener"><strong>emergenzaxylella.it</strong></a> &mdash; Italy's official Xylella portal, demarcated-zone maps and rules. Public, but not a structured dataset.</li>
-          <li><a href="https://www.efsa.europa.eu/en/data-report/open-data" target="_blank" rel="noopener"><strong>EFSA Open Data Portal</strong></a> &mdash; published risk assessments. Public, but reports need extraction work.</li>
-          <li><a href="https://gd.eppo.int/taxon/XYLEFA" target="_blank" rel="noopener"><strong>EPPO Global Database</strong></a> &mdash; free to browse; bulk structured data needs a paid EPPO Data Services subscription.</li>
-          <li><a href="https://dataspace.copernicus.eu" target="_blank" rel="noopener"><strong>Copernicus Data Space Ecosystem</strong></a> &mdash; free Sentinel-2 imagery and climate data, but requires creating a free account.</li>
-          <li><a href="https://www.earthdata.nasa.gov/gibs" target="_blank" rel="noopener"><strong>NASA Earthdata / GIBS</strong></a> &mdash; genuinely open, no login needed; this is the live imagery already used on this page.</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
 <section class="factors-section">
   <div class="wrap">
-    <h2>Factors deciding the risk of disease</h2>
-    <p class="sub">Combining humidity, ground cover, and temperature data, we estimate the risk.</p>
+    <h2>What drives the risk score</h2>
+    <p class="sub">Five factors, combined in one formula shown further down the page.</p>
     <div class="factors-grid">
       <div>
         <img class="factors-photo" src="images/spittlebug.jpg" alt="Meadow spittlebug (Philaenus spumarius), the insect vector, on a plant stem with spittle">
@@ -696,6 +619,31 @@ footer{
           <span class="factor-num">5</span>
           <div><h4>Tree drought / water stress</h4><p>Water-stressed trees show more severe symptom expression and faster decline once infected.</p></div>
         </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="climate-section">
+  <div class="wrap">
+    <div class="eyebrow">Climate change dynamics</div>
+    <h2>Why climate matters most of all</h2>
+    <div class="climate-row">
+      <div class="stat"><b>&uarr; range</b><span>milder winters let the bacterium overwinter farther north and at higher elevations than it currently can</span></div>
+      <div class="stat"><b>&uarr; season</b><span>warmer springs lengthen the active period for the spittlebug vector, raising cumulative spread opportunity</span></div>
+    </div>
+    <div class="factor-list" style="margin-top:24px;">
+      <div class="factor-item">
+        <span class="factor-num">1</span>
+        <div><h4>Cold winters, not host availability, set the ceiling</h4><p>Olive trees already grow across all of Europe &mdash; only cold winters hold the bacterium back.</p></div>
+      </div>
+      <div class="factor-item">
+        <span class="factor-num">2</span>
+        <div><h4>Warming raises risk everywhere</h4><p>As the climate warms, the <code class="mono">climate_suitability</code> factor above rises for any location &mdash; independent of distance from today's outbreak zones.</p></div>
+      </div>
+      <div class="factor-item">
+        <span class="factor-num">3</span>
+        <div><h4>A climate-change case study, not only a plant-disease one</h4><p>This is a direct, measurable consequence of a warming climate &mdash; exactly the coupled natural/economic process the LERH program studies.</p></div>
       </div>
     </div>
   </div>
@@ -733,7 +681,7 @@ footer{
       </div>
     </div>
 
-    <h2 style="margin-top:36px;">Regional risk dashboard</h2>
+    <h2 style="margin-top:36px;">Six zones, compared side by side</h2>
     <p class="sub">Six zones across the Salento peninsula, scored with the same model below &mdash; area, land cover, humidity and risk at a glance.</p>
 
     <div class="dash-summary" id="dashSummary"></div>
@@ -760,7 +708,7 @@ footer{
 
 <section class="panel">
   <div class="wrap">
-    <h2>Estimate local spread risk</h2>
+    <h2>Try the predictor yourself</h2>
     <p class="sub">Move the sliders to describe a grove's site conditions. The score below updates live.</p>
 
     <div class="map-card">
@@ -889,7 +837,7 @@ footer{
 
 <section class="panel">
   <div class="wrap">
-    <h2>How the outbreak has reshaped the land</h2>
+    <h2>The impact on the land</h2>
     <p class="sub">Beyond individual trees, the epidemic has measurable effects on land use and local climate across Puglia.</p>
     <div class="land-photo-row">
       <figure style="margin:0;">
@@ -913,6 +861,45 @@ footer{
       <a href="https://eur-lex.europa.eu/eli/reg_impl/2020/1201/2024-06-05" target="_blank" rel="noopener">EU Implementing Regulation 2020/1201</a> &middot;
       <a href="https://gd.eppo.int/reporting/article-7788" target="_blank" rel="noopener">EPPO Global Database reporting</a>
     </p>
+  </div>
+</section>
+
+<section class="roadmap-section">
+  <div class="wrap">
+    <div class="eyebrow" style="color:var(--rust);">The plan to scale this up</div>
+    <h2>Turning this prototype into a trained model</h2>
+    <p class="sub">This page runs on a hand-set formula, not a trained AI. Here is what that would take.</p>
+    <div class="roadmap-grid">
+      <div class="roadmap-card">
+        <h3>Target sites</h3>
+        <ul>
+          <li><strong>Gallipoli</strong> &mdash; the 2013 index case</li>
+          <li><strong>Alezio, Nard&ograve;, Galatone, Taviano</strong> &mdash; the original demarcated infected zone</li>
+          <li><strong>Lecce</strong> &mdash; the northern edge of the containment zone, where spread is still active</li>
+          <li>Region: <strong>Salento peninsula, Lecce province, Puglia, Italy</strong></li>
+        </ul>
+      </div>
+      <div class="roadmap-card">
+        <h3>Data we would need</h3>
+        <ul>
+          <li><strong>Satellite imagery</strong> &mdash; Sentinel-2 / Landsat NDVI, to detect declining trees automatically</li>
+          <li><strong>Climate records</strong> &mdash; ECMWF/Copernicus daily temperature, humidity and wind</li>
+          <li><strong>Outbreak registries</strong> &mdash; EFSA and EPPO confirmed-case locations and dates, as labeled training examples</li>
+          <li><strong>Vector monitoring</strong> &mdash; field trap counts for the meadow spittlebug</li>
+          <li><strong>Land-use maps</strong> &mdash; olive monoculture density and irrigation records</li>
+        </ul>
+      </div>
+      <div class="roadmap-card" style="grid-column:1 / -1;">
+        <h3>Where that data actually lives</h3>
+        <ul>
+          <li><a href="https://www.emergenzaxylella.it" target="_blank" rel="noopener"><strong>emergenzaxylella.it</strong></a> &mdash; Italy's official Xylella portal. Public, but not a structured dataset.</li>
+          <li><a href="https://www.efsa.europa.eu/en/data-report/open-data" target="_blank" rel="noopener"><strong>EFSA Open Data Portal</strong></a> &mdash; public, but reports need extraction work.</li>
+          <li><a href="https://gd.eppo.int/taxon/XYLEFA" target="_blank" rel="noopener"><strong>EPPO Global Database</strong></a> &mdash; free to browse; bulk data needs a paid subscription.</li>
+          <li><a href="https://dataspace.copernicus.eu" target="_blank" rel="noopener"><strong>Copernicus Data Space Ecosystem</strong></a> &mdash; free, but requires a free account.</li>
+          <li><a href="https://www.earthdata.nasa.gov/gibs" target="_blank" rel="noopener"><strong>NASA Earthdata / GIBS</strong></a> &mdash; genuinely open, no login &mdash; the imagery already used on this page.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 </section>
 
