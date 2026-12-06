@@ -342,6 +342,32 @@ svg.region-map{width:100%; height:auto; display:block; position:relative; z-inde
 .land-photo-credit{font-size:0.72rem; color:var(--ink-soft); margin-top:6px;}
 
 /* dashboard */
+.factors-section{padding-block:40px 8px;}
+.factors-section h2{font-size:1.5rem; margin-bottom:6px;}
+.factors-grid{
+  display:grid;
+  grid-template-columns:1fr 1.3fr;
+  gap:24px;
+  align-items:center;
+  margin-top:20px;
+}
+@media (max-width:700px){ .factors-grid{grid-template-columns:1fr;} }
+.factors-photo{width:100%; max-height:300px; object-fit:cover; border-radius:4px;}
+.factors-photo-credit{font-size:0.72rem; color:var(--ink-soft); margin-top:6px;}
+.factor-list{display:flex; flex-direction:column; gap:16px;}
+.factor-item{display:flex; gap:14px; align-items:flex-start;}
+.factor-num{
+  flex:0 0 auto;
+  width:28px; height:28px;
+  border-radius:50%;
+  background:var(--olive);
+  color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'JetBrains Mono',monospace; font-weight:700; font-size:0.85rem;
+}
+.factor-item h4{font-family:'Fraunces',serif; font-size:1rem; margin:0 0 3px;}
+.factor-item p{font-size:0.85rem; color:var(--ink-soft); margin:0; line-height:1.5;}
+
 .dash-summary{
   display:flex; flex-wrap:wrap; gap:14px;
   margin-bottom:28px;
@@ -527,6 +553,33 @@ footer{
       <div class="stat"><b>&minus;4.5&deg;C</b><span>winter minimum lethal to the bacterium (EFSA)</span></div>
     </div>
     <p class="photo-credit">Photo: ripening olives on a healthy branch &mdash; provided by the site author.</p>
+  </div>
+</section>
+
+<section class="factors-section">
+  <div class="wrap">
+    <h2>What we estimate risk from</h2>
+    <p class="sub">Three literature-grounded factors feed the model below &mdash; not a trained AI, a transparent formula you can inspect further down the page.</p>
+    <div class="factors-grid">
+      <div>
+        <img class="factors-photo" src="images/spittlebug.jpg" alt="Meadow spittlebug (Philaenus spumarius), the insect vector, on a plant stem with spittle">
+        <p class="factors-photo-credit">The meadow spittlebug (<em>Philaenus spumarius</em>) &mdash; the actual insect that carries the bacterium between plants. Photo provided by the site author.</p>
+      </div>
+      <div class="factor-list">
+        <div class="factor-item">
+          <span class="factor-num">1</span>
+          <div><h4>Distance from a known outbreak</h4><p>Spread is vector-driven and highly local, so risk decays exponentially with distance from an infected site (EFSA local-spread modeling).</p></div>
+        </div>
+        <div class="factor-item">
+          <span class="factor-num">2</span>
+          <div><h4>Climate suitability</h4><p>Winter minimum temperature (the bacterium dies below about &minus;4.5&deg;C) and summer temperature (fastest growth at 25&ndash;32&deg;C), per Bodino et al. 2020 and EFSA assessments.</p></div>
+        </div>
+        <div class="factor-item">
+          <span class="factor-num">3</span>
+          <div><h4>Vector activity</h4><p>Humidity, ground vegetation cover, and wind speed &mdash; the conditions that let the spittlebug (pictured) survive, breed, and disperse between plants.</p></div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
