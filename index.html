@@ -78,13 +78,28 @@ h1,h2,h3{font-family:'Fraunces', Georgia, serif; font-weight:700; text-wrap:bala
 /* hero */
 .hero{
   position:relative;
-  background:
-    linear-gradient(180deg, rgba(10,12,6,0.42), rgba(10,12,6,0.78)),
-    url('images/olives-branch.jpg') center 48% / cover no-repeat;
+  overflow:hidden;
   border-bottom:1px solid var(--line);
   padding-block:clamp(48px,8vw,88px) 48px;
   color:#f3ede1;
 }
+.hero::before{
+  content:"";
+  position:absolute;
+  inset:-20px;
+  background:url('images/olives-branch.jpg') center 48% / cover no-repeat;
+  filter:blur(10px);
+  transform:scale(1.08);
+  z-index:0;
+}
+.hero::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(180deg, rgba(10,12,6,0.55), rgba(10,12,6,0.82));
+  z-index:1;
+}
+.hero > .wrap{position:relative; z-index:2;}
 .hero .eyebrow{color:#e8b584;}
 .hero h1{font-size:clamp(1.9rem,4.4vw,3rem); color:#fff; margin-top:10px; text-shadow:0 2px 16px rgba(0,0,0,0.4);}
 .hero p{max-width:62ch; color:#e4ddcb; font-size:1.05rem;}
