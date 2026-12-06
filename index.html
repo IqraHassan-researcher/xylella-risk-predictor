@@ -686,7 +686,7 @@ footer{
         <div class="dash-summary" id="lrSummary"></div>
         <h4 style="font-size:0.85rem; margin-top:14px; margin-bottom:2px;">Surrounding crop areas &amp; risk</h4>
         <div class="lr-near-list" id="lrNearList"></div>
-        <iframe class="lr-gmap" id="lrGmap" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <iframe class="lr-gmap" id="lrGmap" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
     </div>
 
@@ -1054,7 +1054,7 @@ footer{
     // modeled as +-12% relative, widening toward the tails where fewer observations exist.
     var upperPts = pts.map(function(p){ return [p[0], Math.min(1, p[1] + 0.06 + p[1]*0.12)]; });
     var lowerPts = pts.map(function(p){ return [p[0], Math.max(0, p[1] - 0.06 - p[1]*0.12)]; }).reverse();
-    var bandPath = smoothPath(upperPts, X, Y) + ' L' + smoothPath(lowerPts, X, Y).replace(/^M/, 'L');
+    var bandPath = smoothPath(upperPts, X, Y) + ' ' + smoothPath(lowerPts, X, Y).replace(/^M/, 'L');
 
     var curDist = Math.min(vals.dist, maxDist);
     var curRisk = riskScore(vals.dist, vals.winter, vals.summer, vals.humidity, vals.veg, vals.wind, vals.hostDensity, vals.waterStress);
