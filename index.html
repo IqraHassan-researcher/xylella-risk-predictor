@@ -80,7 +80,7 @@ h1,h2,h3{font-family:'Fraunces', Georgia, serif; font-weight:700; text-wrap:bala
   position:relative;
   background:
     linear-gradient(180deg, rgba(10,12,6,0.42), rgba(10,12,6,0.78)),
-    url('images/hero-grove.jpg') center 62% / cover no-repeat;
+    url('images/olives-branch.jpg') center 48% / cover no-repeat;
   border-bottom:1px solid var(--line);
   padding-block:clamp(48px,8vw,88px) 48px;
   color:#f3ede1;
@@ -526,7 +526,7 @@ footer{
       <div class="stat"><b>&minus;65%</b><span>regional olive oil production, 2013&ndash;2022</span></div>
       <div class="stat"><b>&minus;4.5&deg;C</b><span>winter minimum lethal to the bacterium (EFSA)</span></div>
     </div>
-    <p class="photo-credit">Photo: healthy olive grove, Puglia region &mdash; provided by the site author.</p>
+    <p class="photo-credit">Photo: ripening olives on a healthy branch &mdash; provided by the site author.</p>
   </div>
 </section>
 
@@ -1127,8 +1127,10 @@ footer{
     { name: 'Lecce', lat: 40.352, lon: 18.169, areaKm2: 239, land: 'Urban fringe & mixed farmland', humidity: 54, winter: 5.5, summer: 27.5, veg: 35, wind: 9 }
   ];
 
+  var ZONE_ORIGIN = ZONES[0]; // Gallipoli: the 2013 index case, used as the distance reference
   ZONES.forEach(function(z){
-    z.risk = riskScore(0, z.winter, z.summer, z.humidity, z.veg, z.wind);
+    var distM = (z === ZONE_ORIGIN) ? 0 : haversineKm(ZONE_ORIGIN.lat, ZONE_ORIGIN.lon, z.lat, z.lon) * 1000;
+    z.risk = riskScore(distM, z.winter, z.summer, z.humidity, z.veg, z.wind);
     z.badge = badgeFor(z.risk);
   });
 
