@@ -374,6 +374,75 @@ svg.region-map{width:100%; height:auto; display:block; position:relative; z-inde
   align-items:start;
 }
 @media (max-width:760px){ .dash-map-wrap{grid-template-columns:1fr;} }
+
+/* location lookup */
+.lookup-card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:4px;
+  padding:22px;
+  margin-bottom:28px;
+}
+.lookup-row{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;}
+.lookup-input{
+  flex:1 1 260px;
+  min-width:0;
+  font-family:'Source Serif 4',serif;
+  font-size:0.95rem;
+  padding:10px 14px;
+  border:1px solid var(--line);
+  border-radius:3px;
+  background:var(--bg);
+  color:var(--ink);
+}
+.lookup-btn{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.78rem;
+  background:var(--olive);
+  color:#fff;
+  border:none;
+  border-radius:3px;
+  padding:10px 20px;
+  cursor:pointer;
+  transition:transform 0.1s;
+}
+.lookup-btn:hover:not(:disabled){transform:translateY(-1px);}
+.lookup-btn:disabled{opacity:0.6; cursor:default;}
+.chip-row{display:flex; gap:7px; flex-wrap:wrap; margin-bottom:4px;}
+.chip{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.68rem;
+  background:var(--bg-alt);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:4px 11px;
+  cursor:pointer;
+  color:var(--ink-soft);
+}
+.chip:hover{border-color:var(--olive); color:var(--ink);}
+.lookup-status{font-size:0.8rem; color:var(--ink-soft); min-height:1.2em;}
+.lookup-result{
+  margin-top:16px;
+  padding-top:16px;
+  border-top:1px solid var(--line);
+  display:none;
+}
+.lookup-result.show{display:block;}
+.lr-head{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:12px;}
+.lr-head h4{font-family:'Fraunces',serif; font-size:1.15rem; margin:0;}
+.lr-head .lr-coords{font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--ink-soft);}
+.lr-near-list{display:flex; flex-direction:column; gap:8px; margin-top:10px;}
+.lr-near-item{
+  display:flex; justify-content:space-between; align-items:center; gap:10px;
+  padding:9px 12px;
+  background:var(--bg-alt);
+  border-radius:3px;
+  font-size:0.85rem;
+}
+.lr-near-item .lni-left{display:flex; align-items:center; gap:8px; min-width:0;}
+.lr-near-item .lni-name{font-weight:600;}
+.lr-near-item .lni-sub{font-size:0.72rem; color:var(--ink-soft);}
+.lr-near-item .lni-dist{font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--ink-soft); flex:0 0 auto;}
 .legend{
   display:flex; gap:16px; flex-wrap:wrap;
   margin-top:10px;
@@ -431,7 +500,36 @@ footer{
 
 <section class="panel">
   <div class="wrap">
-    <h2>Regional risk dashboard</h2>
+    <h2>Check any location in Italy</h2>
+    <p class="sub">Type an address, town or landmark anywhere in Italy. We geocode it, then report the real distance to the nearest known Xylella outbreak zones and the surrounding crop risk &mdash; focused on the Salento peninsula (Lecce province), the area we're targeting.</p>
+
+    <div class="lookup-card">
+      <div class="chip-row">
+        <span class="chip" data-town="Gallipoli, Italy">Gallipoli</span>
+        <span class="chip" data-town="Lecce, Italy">Lecce</span>
+        <span class="chip" data-town="Nardo, Italy">Nard&ograve;</span>
+        <span class="chip" data-town="Taranto, Italy">Taranto</span>
+        <span class="chip" data-town="Bari, Italy">Bari</span>
+        <span class="chip" data-town="Brindisi, Italy">Brindisi</span>
+      </div>
+      <div class="lookup-row">
+        <input type="text" class="lookup-input" id="lookupInput" placeholder="e.g. Via Roma, Gallipoli &mdash; or any address/town in Italy">
+        <button type="button" class="lookup-btn" id="lookupBtn">Check this location</button>
+      </div>
+      <div class="lookup-status" id="lookupStatus">Restricted to Italy. Uses OpenStreetMap's free geocoder &mdash; needs an internet connection.</div>
+
+      <div class="lookup-result" id="lookupResult">
+        <div class="lr-head">
+          <h4 id="lrName">&mdash;</h4>
+          <span class="lr-coords" id="lrCoords"></span>
+        </div>
+        <div class="dash-summary" id="lrSummary"></div>
+        <h4 style="font-size:0.85rem; margin-top:14px; margin-bottom:2px;">Surrounding crop areas &amp; risk</h4>
+        <div class="lr-near-list" id="lrNearList"></div>
+      </div>
+    </div>
+
+    <h2 style="margin-top:36px;">Regional risk dashboard</h2>
     <p class="sub">Six zones across the Salento peninsula, scored with the same model below &mdash; area, land cover, humidity and risk at a glance.</p>
 
     <div class="dash-summary" id="dashSummary"></div>
@@ -979,6 +1077,12 @@ footer{
         parts.push('<circle cx="' + xy[0].toFixed(1) + '" cy="' + xy[1].toFixed(1) + '" r="15" fill="none" stroke="' + riskColorVar(z.badge) + '" stroke-width="1.2" opacity="0.6"/>');
       }
     });
+    if (userPoint){
+      var uxy2 = project(userPoint.lat, userPoint.lon);
+      parts.push('<circle cx="' + uxy2[0].toFixed(1) + '" cy="' + uxy2[1].toFixed(1) + '" r="7" fill="var(--olive-dark)" stroke="#fff" stroke-width="1.6"/>');
+      parts.push('<circle cx="' + uxy2[0].toFixed(1) + '" cy="' + uxy2[1].toFixed(1) + '" r="12" fill="none" stroke="var(--olive-dark)" stroke-width="1.2" opacity="0.6"/>');
+      parts.push('<text class="map-label" x="' + (uxy2[0]+13).toFixed(1) + '" y="' + (uxy2[1]+4).toFixed(1) + '">Searched location</text>');
+    }
     dashMap.setAttribute('viewBox', '0 0 ' + MAP_W + ' ' + MAP_H);
     dashMap.innerHTML = parts.join('');
   }
@@ -994,6 +1098,87 @@ footer{
   renderDashSummary();
   renderZoneGrid();
   loadDashSatellite();
+
+  // --- live location lookup (real geocoding via OpenStreetMap Nominatim, Italy-restricted) ---
+
+  var lookupInput = document.getElementById('lookupInput');
+  var lookupBtn = document.getElementById('lookupBtn');
+  var lookupStatus = document.getElementById('lookupStatus');
+  var lookupResult = document.getElementById('lookupResult');
+  var lrName = document.getElementById('lrName');
+  var lrCoords = document.getElementById('lrCoords');
+  var lrSummary = document.getElementById('lrSummary');
+  var lrNearList = document.getElementById('lrNearList');
+
+  Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(chip){
+    chip.addEventListener('click', function(){
+      lookupInput.value = chip.getAttribute('data-town');
+      runLookup();
+    });
+  });
+
+  function runLookup(){
+    var q = lookupInput.value.trim();
+    if (!q){ lookupStatus.textContent = 'Type a location first.'; return; }
+    lookupBtn.disabled = true;
+    lookupStatus.textContent = 'Looking up "' + q + '" in Italy via OpenStreetMap…';
+    lookupResult.classList.remove('show');
+
+    var url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=it&q=' + encodeURIComponent(q);
+    fetch(url, { headers: { 'Accept': 'application/json' } })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(results){
+        lookupBtn.disabled = false;
+        if (!results || !results.length){
+          lookupStatus.textContent = 'No match found in Italy for "' + q + '". Try a nearby town name.';
+          return;
+        }
+        var hit = results[0];
+        var lat = parseFloat(hit.lat), lon = parseFloat(hit.lon);
+        showLookupResult(hit.display_name, lat, lon);
+        lookupStatus.textContent = 'Resolved via OpenStreetMap Nominatim.';
+      })
+      .catch(function(err){
+        lookupBtn.disabled = false;
+        lookupStatus.textContent = 'Could not reach the geocoding service (' + err.message + '). This needs a live internet connection and will not work inside a sandboxed preview.';
+      });
+  }
+
+  function showLookupResult(displayName, lat, lon){
+    lrName.textContent = displayName.split(',').slice(0,2).join(',');
+    lrCoords.textContent = lat.toFixed(4) + '°, ' + lon.toFixed(4) + '°';
+
+    var ranked = ZONES.map(function(z){
+      return { z: z, km: haversineKm(lat, lon, z.lat, z.lon) };
+    }).sort(function(a,b){ return a.km - b.km; });
+
+    var nearest = ranked[0];
+    var localRisk = riskScore(nearest.km*1000, nearest.z.winter, nearest.z.summer, nearest.z.humidity, nearest.z.veg, nearest.z.wind);
+    var badge = badgeFor(localRisk);
+
+    lrSummary.innerHTML =
+      '<div class="stat"><b>' + Math.round(localRisk*100) + '%</b><span>estimated local risk (badge: ' + badge.label + ')</span></div>' +
+      '<div class="stat"><b>' + nearest.km.toFixed(1) + ' km</b><span>to nearest known outbreak zone, ' + nearest.z.name + '</span></div>' +
+      '<div class="stat"><b>' + ranked.filter(function(r){return r.km<=50;}).length + '</b><span>zones within 50 km</span></div>';
+
+    lrNearList.innerHTML = ranked.map(function(r){
+      var b = r.z.badge;
+      return '<div class="lr-near-item">' +
+        '<div class="lni-left"><span class="zone-badge ' + b.cls + '">' + b.label + '</span>' +
+        '<span><span class="lni-name">' + r.z.name + '</span><br><span class="lni-sub">' + r.z.land + ' · ' + r.z.areaKm2 + ' km² · ' + r.z.humidity + '% humidity</span></span></div>' +
+        '<span class="lni-dist">' + r.km.toFixed(1) + ' km</span>' +
+      '</div>';
+    }).join('');
+
+    lookupResult.classList.add('show');
+
+    userPoint = { lat: lat, lon: lon };
+    drawMap();
+    drawDashMap();
+  }
+
+  lookupBtn.addEventListener('click', runLookup);
+  lookupInput.addEventListener('keydown', function(e){ if (e.key === 'Enter') runLookup(); });
 
   ids.forEach(function(id){ els[id].addEventListener('input', update); });
   update();
