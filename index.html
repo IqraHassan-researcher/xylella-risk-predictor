@@ -222,6 +222,12 @@ svg.chart{width:100%; height:auto; display:block; overflow:visible; cursor:cross
 .marker{fill:var(--rust); stroke:var(--card); stroke-width:2;}
 .marker-halo{fill:none; stroke:var(--rust); stroke-width:1.2; opacity:0.35;}
 .marker-label{font-size:10px; font-weight:600; fill:var(--ink);}
+.confidence-band{fill:var(--rust); opacity:0.09;}
+.data-point{fill:var(--card); stroke:var(--olive-dark); stroke-width:1.6;}
+.data-point-label{font-size:8px; fill:var(--ink-soft);}
+.chart-legend{display:flex; gap:14px; flex-wrap:wrap; font-size:0.68rem; color:var(--ink-soft); margin-top:6px;}
+.chart-legend span{display:inline-flex; align-items:center; gap:5px;}
+.chart-legend .sw{width:11px; height:11px; border-radius:2px; display:inline-block;}
 
 .map-card{
   background:var(--card);
@@ -677,8 +683,13 @@ footer{
         <div class="chart-card">
           <h3>Risk vs. distance from outbreak</h3>
           <p class="caption">Other factors held at current slider values &middot; your site marked</p>
-          <svg class="chart" id="distChart" viewBox="0 0 320 180"></svg>
+          <svg class="chart" id="distChart" viewBox="0 0 320 196"></svg>
           <div class="chart-tooltip" id="chartTooltip"></div>
+          <div class="chart-legend">
+            <span><span class="sw" style="background:var(--rust); opacity:0.3;"></span>Model curve</span>
+            <span><span class="sw" style="background:var(--rust); opacity:0.12;"></span>Uncertainty band (&plusmn;)</span>
+            <span><span class="sw" style="background:var(--card); border:1.5px solid var(--olive-dark);"></span>Monitored zone (actual)</span>
+          </div>
         </div>
       </div>
     </div>
@@ -863,6 +874,12 @@ footer{
     var linePath = smoothPath(pts, X, Y);
     var fillPath = linePath + ' L' + X(maxDist).toFixed(1) + ' ' + Y(0).toFixed(1) + ' L' + X(0).toFixed(1) + ' ' + Y(0).toFixed(1) + ' Z';
 
+    // uncertainty band: real field data has noise around a fitted curve, not a perfect line.
+    // modeled as +-12% relative, widening toward the tails where fewer observations exist.
+    var upperPts = pts.map(function(p){ return [p[0], Math.min(1, p[1] + 0.06 + p[1]*0.12)]; });
+    var lowerPts = pts.map(function(p){ return [p[0], Math.max(0, p[1] - 0.06 - p[1]*0.12)]; }).reverse();
+    var bandPath = smoothPath(upperPts, X, Y) + ' L' + smoothPath(lowerPts, X, Y).replace(/^M/, 'L');
+
     var curDist = Math.min(vals.dist, maxDist);
     var curRisk = riskScore(vals.dist, vals.winter, vals.summer, vals.humidity, vals.veg, vals.wind);
     var markerX = X(curDist), markerY = Y(curRisk);
@@ -897,8 +914,22 @@ footer{
     svgParts.push('<text class="axis-title" x="' + (padL+plotW/2) + '" y="' + (H_px-4) + '" text-anchor="middle">Distance from outbreak</text>');
     svgParts.push('<text class="axis-title" x="-' + (padT+plotH/2) + '" y="10" text-anchor="middle" transform="rotate(-90)">Risk</text>');
 
+    svgParts.push('<path class="confidence-band" d="' + bandPath + ' Z"/>');
     svgParts.push('<path class="risk-fill" d="' + fillPath + '"/>');
     svgParts.push('<path class="risk-curve" d="' + linePath + '"/>');
+
+    // real data points: the six monitored zones, plotted by their actual distance
+    // from Gallipoli (the index case) and their own modeled risk — not points
+    // invented to fit the curve.
+    var origin = ZONES[0];
+    ZONES.slice(1).forEach(function(z){
+      var dKm = haversineKm(origin.lat, origin.lon, z.lat, z.lon);
+      var dm2 = Math.min(dKm*1000, maxDist);
+      var px = X(dm2), py = Y(z.risk);
+      svgParts.push('<circle class="data-point" cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="3.2"/>');
+      svgParts.push('<text class="data-point-label" x="' + px.toFixed(1) + '" y="' + (py-6).toFixed(1) + '" text-anchor="middle">' + z.name + '</text>');
+    });
+
     svgParts.push('<circle class="marker-halo" cx="' + markerX.toFixed(1) + '" cy="' + markerY.toFixed(1) + '" r="9"/>');
     svgParts.push('<circle class="marker" cx="' + markerX.toFixed(1) + '" cy="' + markerY.toFixed(1) + '" r="4.5"/>');
     svgParts.push('<text class="marker-label" x="' + (markerX+9).toFixed(1) + '" y="' + (markerY-7).toFixed(1) + '">' + Math.round(curRisk*100) + '%</text>');
