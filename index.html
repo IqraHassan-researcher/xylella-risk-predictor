@@ -514,6 +514,8 @@ svg.region-map{width:100%; height:auto; display:block; position:relative; z-inde
 .lr-near-item .lni-name{font-weight:600;}
 .lr-near-item .lni-sub{font-size:0.72rem; color:var(--ink-soft);}
 .lr-near-item .lni-dist{font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--ink-soft); flex:0 0 auto;}
+.lr-gmap{width:100%; height:260px; border:1px solid var(--line); border-radius:4px; margin-top:14px; display:none;}
+.lr-gmap.show{display:block;}
 .legend{
   display:flex; gap:16px; flex-wrap:wrap;
   margin-top:10px;
@@ -684,6 +686,7 @@ footer{
         <div class="dash-summary" id="lrSummary"></div>
         <h4 style="font-size:0.85rem; margin-top:14px; margin-bottom:2px;">Surrounding crop areas &amp; risk</h4>
         <div class="lr-near-list" id="lrNearList"></div>
+        <iframe class="lr-gmap" id="lrGmap" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
     </div>
 
@@ -1472,9 +1475,9 @@ footer{
 
     lookupResult.classList.add('show');
 
-    userPoint = { lat: lat, lon: lon };
-    drawMap();
-    drawDashMap();
+    var gmap = document.getElementById('lrGmap');
+    gmap.src = 'https://www.google.com/maps?q=' + lat + ',' + lon + '&z=13&output=embed';
+    gmap.classList.add('show');
   }
 
   lookupBtn.addEventListener('click', runLookup);
