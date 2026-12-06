@@ -185,6 +185,7 @@ input[type="range"]{
 .chart-card .caption{color:var(--ink-soft); font-size:0.78rem; margin-bottom:8px;}
 svg.chart{width:100%; height:auto; display:block; overflow:visible;}
 .chart text{font-family:'JetBrains Mono',monospace; font-size:9px; fill:var(--ink-soft);}
+.map-label{font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:500; paint-order:stroke; stroke:var(--card); stroke-width:3px; fill:var(--ink);}
 .axis-line{stroke:var(--line); stroke-width:1;}
 .risk-curve{fill:none; stroke:var(--rust); stroke-width:2.2;}
 .risk-fill{fill:color-mix(in srgb, var(--rust) 16%, transparent);}
@@ -809,12 +810,14 @@ footer{
     OUTBREAK_POINTS.forEach(function(p){
       var xy = project(p.lat, p.lon);
       parts.push('<circle cx="' + xy[0].toFixed(1) + '" cy="' + xy[1].toFixed(1) + '" r="5.5" fill="var(--high)" stroke="#fff" stroke-width="1.2"/>');
+      parts.push('<text class="map-label" x="' + (xy[0]+9).toFixed(1) + '" y="' + (xy[1]+4).toFixed(1) + '">' + p.name.replace(/ \(.*\)/, '') + '</text>');
     });
 
     if (userPoint){
       var uxy = project(userPoint.lat, userPoint.lon);
       parts.push('<circle cx="' + uxy[0].toFixed(1) + '" cy="' + uxy[1].toFixed(1) + '" r="7" fill="var(--olive-dark)" stroke="#fff" stroke-width="1.6"/>');
       parts.push('<circle cx="' + uxy[0].toFixed(1) + '" cy="' + uxy[1].toFixed(1) + '" r="12" fill="none" stroke="var(--olive-dark)" stroke-width="1.2" opacity="0.6"/>');
+      parts.push('<text class="map-label" x="' + (uxy[0]+13).toFixed(1) + '" y="' + (uxy[1]+4).toFixed(1) + '">You</text>');
     }
 
     regionMap.setAttribute('viewBox', '0 0 ' + MAP_W + ' ' + MAP_H);
@@ -963,6 +966,7 @@ footer{
       var xy = project(z.lat, z.lon);
       var selected = (i === selectedIdx);
       parts.push('<circle cx="' + xy[0].toFixed(1) + '" cy="' + xy[1].toFixed(1) + '" r="' + (selected ? 9 : 6.5) + '" fill="' + riskColorVar(z.badge) + '" stroke="#fff" stroke-width="' + (selected ? 2 : 1.2) + '"/>');
+      parts.push('<text class="map-label" x="' + (xy[0]+9).toFixed(1) + '" y="' + (xy[1]+4).toFixed(1) + '">' + z.name + '</text>');
       if (selected){
         parts.push('<circle cx="' + xy[0].toFixed(1) + '" cy="' + xy[1].toFixed(1) + '" r="15" fill="none" stroke="' + riskColorVar(z.badge) + '" stroke-width="1.2" opacity="0.6"/>');
       }
