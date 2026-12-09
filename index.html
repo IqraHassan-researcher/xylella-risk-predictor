@@ -844,17 +844,6 @@ footer{
           <span class="badge" id="badge">&mdash;</span>
           <p class="caption" id="badgeCaption"></p>
         </div>
-        <div class="chart-card">
-          <h3>Risk vs. distance from outbreak</h3>
-          <p class="caption">Other factors held at current slider values &middot; your site marked</p>
-          <svg class="chart" id="distChart" viewBox="0 0 320 196"></svg>
-          <div class="chart-tooltip" id="chartTooltip"></div>
-          <div class="chart-legend">
-            <span><span class="sw" style="background:var(--rust); opacity:0.3;"></span>Model curve</span>
-            <span><span class="sw" style="background:var(--rust); opacity:0.12;"></span>Uncertainty band (&plusmn;)</span>
-            <span><span class="sw" style="background:var(--card); border:1.5px solid var(--olive-dark);"></span>Monitored zone (actual)</span>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -1240,7 +1229,7 @@ footer{
       '  weights: w_dist=' + W.dist + ', w_climate=' + W.climate + ', w_vector=' + W.vector + ', w_host=' + W.host + ', bias=' + W.bias + '\n' +
       '  → risk = ' + pct + '%';
 
-    drawChart(vals);
+    if (chartSvg) drawChart(vals);
   }
 
   // --- illustrated region map (southern Italy / Puglia) ---
