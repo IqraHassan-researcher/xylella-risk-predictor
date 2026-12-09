@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Xylella Risk Predictor</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -766,12 +767,34 @@ footer{
           <span class="badge" id="badge">&mdash;</span>
           <p class="caption" id="badgeCaption"></p>
         </div>
+        <div class="whatif-card" style="background:var(--card); border:1px solid var(--line); border-radius:4px; padding:16px;">
+          <div class="eyebrow">If the climate warms</div>
+          <p class="caption" style="margin:6px 0 10px;">Slide to raise both winter and summer temperatures at this grove. Everything else stays as you set it above.</p>
+          <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:4px;"><span>Temperature rise</span><b id="warmVal">+2.0&deg;C</b></div>
+          <input type="range" id="warm" min="0" max="4" step="0.5" value="2" style="width:100%; accent-color:var(--rust);" aria-label="Temperature rise in degrees Celsius">
+          <label style="display:flex; align-items:flex-start; gap:8px; margin-top:10px; font-size:0.82rem; color:var(--ink-soft); cursor:pointer;"><input type="checkbox" id="warmDrought" style="margin-top:3px;"><span>Also add drought stress (assumption: +5% tree water stress per &deg;C, not a measured value)</span></label>
+          <div id="warmOut" style="margin-top:12px; font-size:0.9rem; line-height:1.5;"></div>
+        </div>
       </div>
     </div>
 
     <h3 style="margin-top:34px; font-size:1rem;">The formula behind the score</h3>
     <p class="sub" style="margin-bottom:10px;">A logistic (sigmoid) model combining four weighted, literature-grounded factors:</p>
     <div class="formula" id="formulaBox"></div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="wrap">
+    <h2>Does the model behave as the science says?</h2>
+    <p class="sub">Live consistency checks: each row changes one factor and tests that the score moves the way published research says it should. All numbers come from the same formula as the predictor above.</p>
+    <div style="overflow-x:auto;">
+      <table id="sanityTable" style="width:100%; border-collapse:collapse; font-size:0.88rem;">
+        <thead><tr style="text-align:left; border-bottom:2px solid var(--line);"><th style="padding:8px 10px;">Check</th><th style="padding:8px 10px;">Expected</th><th style="padding:8px 10px;">Model result</th><th style="padding:8px 10px;">Verdict</th></tr></thead>
+        <tbody id="sanityBody"></tbody>
+      </table>
+    </div>
+    <p class="map-src-note" style="margin-top:12px;"><strong>What this is not:</strong> an accuracy score. These checks show the formula is consistent with published thresholds. Measuring true accuracy needs labelled infected and clean parcels, which is step 1 of the training plan below.</p>
   </div>
 </section>
 
@@ -939,6 +962,23 @@ footer{
   <div class="note">
     <h3>What this is &mdash; and isn't</h3>
     <p>This is a simplified, transparent stand-in for a real predictive model, not a validated scientific tool. It encodes published thresholds (EFSA's Xylella risk assessments, Bodino et al. 2020 on cold-induced bacterial mortality) into one illustrative logistic function with hand-set weights, not one trained on data. See "Turning this prototype into a trained model" above for what that would actually take.</p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="wrap">
+    <div class="eyebrow">References</div>
+    <h2>References and credits</h2>
+    <ol style="font-size:0.88rem; color:var(--ink-soft); padding-left:20px; line-height:1.7;">
+      <li>EFSA &mdash; <em>Xylella fastidiosa</em> risk assessments and <a href="https://www.efsa.europa.eu/en/data-report/open-data" target="_blank" rel="noopener">open data portal</a>.</li>
+      <li>Bodino et al. (2020), <em>Journal of Pest Science</em> &mdash; cold-induced mortality of <em>Xylella fastidiosa</em>.</li>
+      <li>European Union Implementing Regulation 2020/1201 &mdash; measures against the introduction and spread of <em>Xylella fastidiosa</em>.</li>
+      <li><a href="https://gd.eppo.int/taxon/XYLEFA" target="_blank" rel="noopener">EPPO Global Database</a> &mdash; <em>Xylella fastidiosa</em> reporting.</li>
+      <li><a href="https://www.emergenzaxylella.it" target="_blank" rel="noopener">emergenzaxylella.it</a> &mdash; Italy's official Xylella portal.</li>
+      <li><a href="https://dataspace.copernicus.eu" target="_blank" rel="noopener">Copernicus Data Space Ecosystem</a> &mdash; Sentinel-2 imagery and climate data.</li>
+      <li><a href="https://www.earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA Earthdata GIBS</a> &mdash; satellite imagery used in the zone map.</li>
+      <li>Satellite imagery &copy; Esri, Maxar, Earthstar Geographics; map data &copy; Google; geocoding by <a href="https://nominatim.org" target="_blank" rel="noopener">OpenStreetMap Nominatim</a>.</li>
+    </ol>
   </div>
 </section>
 
@@ -1203,6 +1243,36 @@ footer{
     };
   }
 
+  function updateWhatIf(vals, p){
+    var warmEl = document.getElementById('warm');
+    if (!warmEl) return;
+    var w = parseFloat(warmEl.value);
+    var drought = document.getElementById('warmDrought').checked;
+    document.getElementById('warmVal').textContent = '+' + w.toFixed(1) + '\u00b0C';
+    var out = document.getElementById('warmOut');
+    if (w === 0){
+      out.innerHTML = 'Today this grove scores <b>' + Math.round(p * 100) + '%</b>. Move the slider to see what warming does.';
+      return;
+    }
+    function risk(dW, dS, dWater){
+      return riskScore(vals.dist, vals.winter + dW, vals.summer + dS, vals.humidity, vals.veg, vals.wind, vals.hostDensity, Math.min(100, vals.waterStress + dWater));
+    }
+    var water = drought ? 5 * w : 0;
+    var pAll = risk(w, w, water);
+    var eW = Math.round((risk(w, 0, 0) - p) * 100);
+    var eS = Math.round((risk(0, w, 0) - p) * 100);
+    var eD = Math.round((risk(0, 0, water) - p) * 100);
+    var a = Math.round(p * 100), b = Math.round(pAll * 100), d = b - a;
+    function sign(n){ return (n > 0 ? '+' : (n < 0 ? '\u2212' : '')) + Math.abs(n); }
+    var head = 'At <b>+' + w.toFixed(1) + '\u00b0C</b>, this grove\'s risk ' + (d === 0 ? 'stays at <b>' + a + '%</b>.' : (d > 0 ? 'rises' : 'falls') + ' from <b>' + a + '%</b> to <b>' + b + '%</b> (' + sign(d) + (Math.abs(d) === 1 ? ' percentage point).' : ' percentage points).'));
+    var summerNow = vals.summer + w;
+    var lines = [];
+    lines.push('<li><b>Milder winters: ' + sign(eW) + '</b>. ' + (eW > 0 ? 'The bacterium survives cold spells more easily, so it can overwinter and spread.' : 'Winters here are already mild enough that extra warmth adds little.') + '</li>');
+    lines.push('<li><b>Hotter summers: ' + sign(eS) + '</b>. ' + (eS >= 0 ? 'Summers move closer to about 28\u00b0C, where the bacterium multiplies fastest.' : 'Summer reaches about ' + summerNow.toFixed(0) + '\u00b0C, past the point (about 28\u00b0C) where the bacterium multiplies fastest, so growth slows a little.') + '</li>');
+    if (drought) lines.push('<li><b>Drier trees: ' + sign(eD) + '</b>. Water-stressed olive trees show worse symptoms and decline faster.</li>');
+    out.innerHTML = '<p style="margin:0 0 6px;">' + head + '</p><ul style="margin:0; padding-left:18px;">' + lines.join('') + '</ul><p style="margin:8px 0 0; font-size:0.78rem; color:var(--ink-soft);">Each effect is measured on its own, so they may not add up exactly to the total. Illustrative model, not a forecast.</p>';
+  }
+
   function update(){
     if (!hasPredictor) return;
     ids.forEach(function(id){
@@ -1232,6 +1302,7 @@ footer{
       '  → risk = ' + pct + '%';
 
     if (chartSvg) drawChart(vals);
+    updateWhatIf(vals, p);
   }
 
   // --- illustrated region map (southern Italy / Puglia) ---
@@ -1630,7 +1701,36 @@ footer{
   lookupBtn.addEventListener('click', runLookup);
   lookupInput.addEventListener('keydown', function(e){ if (e.key === 'Enter') runLookup(); });
 
+  // --- live sanity checks: does the formula move the way the research says? ---
+  (function(){
+    var body = document.getElementById('sanityBody');
+    if (!body) return;
+    var base = { dist: 500, winter: 6, summer: 28, humidity: 55, veg: 40, wind: 8, host: 70, water: 30 };
+    function r(o){
+      var v = Object.assign({}, base, o);
+      return riskScore(v.dist, v.winter, v.summer, v.humidity, v.veg, v.wind, v.host, v.water);
+    }
+    function pc(x){ return Math.round(x * 100) + '%'; }
+    var rows = [];
+    function cmp(name, expected, aLab, aVal, bLab, bVal){
+      rows.push({ name: name, expected: expected, result: aLab + ': ' + pc(aVal) + ' vs ' + bLab + ': ' + pc(bVal), ok: aVal > bVal });
+    }
+    cmp('Distance from outbreak', 'Closer means higher risk', '0.5 km', r({ dist: 500 }), '20 km', r({ dist: 20000 }));
+    cmp('Winter minimum', 'Mild winter means higher risk', '+6\u00b0C', r({ winter: 6 }), '\u22126\u00b0C', r({ winter: -6 }));
+    cmp('Summer temperature', 'Warm summer grows the bacterium faster', '28\u00b0C', r({ summer: 28 }), '15\u00b0C', r({ summer: 15 }));
+    cmp('Olive monoculture', 'More monoculture means higher risk', '90%', r({ host: 90 }), '20%', r({ host: 20 }));
+    cmp('Tree water stress', 'Stressed trees decline faster', '80%', r({ water: 80 }), '10%', r({ water: 10 }));
+    var top = ZONES.reduce(function(m, z){ return z.risk > m.risk ? z : m; }, ZONES[0]);
+    var low = ZONES.reduce(function(m, z){ return z.risk < m.risk ? z : m; }, ZONES[0]);
+    rows.push({ name: 'Zone ranking', expected: 'Index case highest, zone edge lowest', result: 'Highest: ' + top.name + ' ' + pc(top.risk) + ', lowest: ' + low.name + ' ' + pc(low.risk), ok: top.name === 'Gallipoli' && low.name === 'Lecce' });
+    body.innerHTML = rows.map(function(x){
+      return '<tr style="border-bottom:1px solid var(--line);"><td style="padding:8px 10px;">' + x.name + '</td><td style="padding:8px 10px;">' + x.expected + '</td><td style="padding:8px 10px;">' + x.result + '</td><td style="padding:8px 10px; font-weight:700; color:' + (x.ok ? 'var(--low)' : 'var(--high)') + ';">' + (x.ok ? 'Pass' : 'Fail') + '</td></tr>';
+    }).join('');
+  })();
+
   if (hasPredictor) ids.forEach(function(id){ els[id].addEventListener('input', update); });
+  if (hasPredictor && document.getElementById('warm')) document.getElementById('warm').addEventListener('input', update);
+  if (hasPredictor && document.getElementById('warmDrought')) document.getElementById('warmDrought').addEventListener('change', update);
   update();
 })();
 </script>
