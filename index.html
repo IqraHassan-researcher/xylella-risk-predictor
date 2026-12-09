@@ -683,84 +683,6 @@ footer{
 
 <section class="panel">
   <div class="wrap">
-    <h2>Check any location in Italy (risk predictor)</h2>
-    <p class="sub">Type an address, town or landmark anywhere in Italy. We geocode it, then report the real distance to the nearest known Xylella outbreak zones and the surrounding crop risk &mdash; focused on the Salento peninsula (Lecce province), the area we're targeting.</p>
-
-    <div class="lookup-card">
-      <div class="chip-row">
-        <span class="chip" data-town="Gallipoli, Italy">Gallipoli</span>
-        <span class="chip" data-town="Lecce, Italy">Lecce</span>
-        <span class="chip" data-town="Nardo, Italy">Nard&ograve;</span>
-        <span class="chip" data-town="Taranto, Italy">Taranto</span>
-        <span class="chip" data-town="Bari, Italy">Bari</span>
-        <span class="chip" data-town="Brindisi, Italy">Brindisi</span>
-      </div>
-      <div class="lookup-row">
-        <input type="text" class="lookup-input" id="lookupInput" placeholder="e.g. Via Roma, Gallipoli &mdash; or any address/town in Italy">
-        <button type="button" class="lookup-btn" id="lookupBtn">Check this location</button>
-      </div>
-      <div class="lookup-status" id="lookupStatus">Restricted to Italy. Uses OpenStreetMap's free geocoder &mdash; needs an internet connection.</div>
-
-      <div class="lookup-result" id="lookupResult">
-        <div class="lr-head">
-          <h4 id="lrName">&mdash;</h4>
-          <span class="lr-coords" id="lrCoords"></span>
-        </div>
-        <div class="dash-summary" id="lrSummary"></div>
-        <h4 style="font-size:0.85rem; margin-top:14px; margin-bottom:2px;">Surrounding crop areas &amp; risk</h4>
-        <div class="lr-near-list" id="lrNearList"></div>
-        <iframe class="lr-gmap" id="lrGmap" referrerpolicy="no-referrer-when-downgrade"></iframe>
-      </div>
-    </div>
-
-    <h2 style="margin-top:36px;">Six zones, compared side by side</h2>
-    <p class="sub">Six zones across the Salento peninsula, scored with the same model below &mdash; area, land cover, humidity and risk at a glance.</p>
-
-    <div class="dash-summary" id="dashSummary"></div>
-
-    <div class="dash-map-wrap">
-      <div>
-        <div class="map-frame" style="margin-bottom:6px;">
-          <img class="sat-img" id="satImgDash" alt="NASA satellite imagery of the Salento peninsula">
-          <div class="map-loading" id="dashMapLoading"><span class="spinner"></span>Loading real NASA satellite imagery&hellip;</div>
-          <svg class="region-map" id="dashMap" viewBox="0 0 400 520"></svg>
-        </div>
-        <p class="map-src-note" id="dashMapNote">Loading satellite imagery&hellip;</p>
-        <div class="legend" style="margin-top:10px;">
-          <span><span class="dot" style="background:var(--low)"></span>Low risk zone</span>
-          <span><span class="dot" style="background:var(--med)"></span>Medium risk zone</span>
-          <span><span class="dot" style="background:var(--high)"></span>High risk zone</span>
-        </div>
-        <div class="map-legend-list" id="dashMapLegendList"></div>
-      </div>
-      <div class="zone-grid" id="zoneGrid"></div>
-    </div>
-
-    <h3 style="margin-top:34px; font-size:1rem;">Infected zones on satellite imagery</h3>
-    <p class="sub" style="margin-bottom:10px;">Real satellite imagery with the infected zones marked. Each numbered circle is a monitored zone, sized by its area and coloured by predicted risk. The dark ring marks the 2013 first detection at Gallipoli. Click the map to zoom with your mouse wheel, and click a circle to open that zone in Google Maps below.</p>
-    <div id="infMap" style="width:100%; height:420px; border:1px solid var(--line); border-radius:4px; background:#222;"></div>
-    <div class="legend" style="margin-top:10px;">
-      <span><span class="dot" style="background:var(--high)"></span>High risk zone</span>
-      <span><span class="dot" style="background:var(--med)"></span>Medium risk zone</span>
-      <span><span class="dot" style="background:var(--low)"></span>Low risk zone</span>
-      <span><span class="dot" style="background:#fff; border:2px solid #000; width:7px; height:7px;"></span>First detection, 2013</span>
-    </div>
-
-    <h3 style="margin-top:34px; font-size:1rem;">Zoom into any zone on Google Maps</h3>
-    <p class="sub" style="margin-bottom:12px;">Pick a zone (or click its card above) and the map jumps there. Switch to satellite to see the real olive groves and judge the land cover yourself.</p>
-    <div id="gzChips" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;"></div>
-    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:10px;">
-      <button type="button" class="locate-btn" id="gzMapBtn" style="padding:6px 14px;">Map</button>
-      <button type="button" class="locate-btn" id="gzSatBtn" style="padding:6px 14px; background:transparent; color:var(--ink); border:1px solid var(--line);">Satellite</button>
-      <span class="map-src-note" id="gzInfo" style="margin:0;"></span>
-    </div>
-    <iframe id="gzMap" title="Google Map of the selected zone in Salento, Puglia, Italy" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="width:100%; height:420px; border:1px solid var(--line); border-radius:4px;"></iframe>
-    <p class="map-src-note" style="margin-top:6px;"><a id="gzOpen" href="https://www.google.com/maps/search/?api=1&amp;query=Salento,+Lecce,+Italy" target="_blank" rel="noopener">Open in Google Maps</a></p>
-  </div>
-</section>
-
-<section class="panel">
-  <div class="wrap">
     <h2>Try the predictor yourself</h2>
     <p class="sub">Move the sliders to describe a grove's site conditions. The score below updates live.</p>
 
@@ -850,6 +772,84 @@ footer{
     <h3 style="margin-top:34px; font-size:1rem;">The formula behind the score</h3>
     <p class="sub" style="margin-bottom:10px;">A logistic (sigmoid) model combining four weighted, literature-grounded factors:</p>
     <div class="formula" id="formulaBox"></div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="wrap">
+    <h2>Check any location in Italy (risk predictor)</h2>
+    <p class="sub">Type an address, town or landmark anywhere in Italy. We geocode it, then report the real distance to the nearest known Xylella outbreak zones and the surrounding crop risk &mdash; focused on the Salento peninsula (Lecce province), the area we're targeting.</p>
+
+    <div class="lookup-card">
+      <div class="chip-row">
+        <span class="chip" data-town="Gallipoli, Italy">Gallipoli</span>
+        <span class="chip" data-town="Lecce, Italy">Lecce</span>
+        <span class="chip" data-town="Nardo, Italy">Nard&ograve;</span>
+        <span class="chip" data-town="Taranto, Italy">Taranto</span>
+        <span class="chip" data-town="Bari, Italy">Bari</span>
+        <span class="chip" data-town="Brindisi, Italy">Brindisi</span>
+      </div>
+      <div class="lookup-row">
+        <input type="text" class="lookup-input" id="lookupInput" placeholder="e.g. Via Roma, Gallipoli &mdash; or any address/town in Italy">
+        <button type="button" class="lookup-btn" id="lookupBtn">Check this location</button>
+      </div>
+      <div class="lookup-status" id="lookupStatus">Restricted to Italy. Uses OpenStreetMap's free geocoder &mdash; needs an internet connection.</div>
+
+      <div class="lookup-result" id="lookupResult">
+        <div class="lr-head">
+          <h4 id="lrName">&mdash;</h4>
+          <span class="lr-coords" id="lrCoords"></span>
+        </div>
+        <div class="dash-summary" id="lrSummary"></div>
+        <h4 style="font-size:0.85rem; margin-top:14px; margin-bottom:2px;">Surrounding crop areas &amp; risk</h4>
+        <div class="lr-near-list" id="lrNearList"></div>
+        <iframe class="lr-gmap" id="lrGmap" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+
+    <h2 style="margin-top:36px;">Six zones, compared side by side</h2>
+    <p class="sub">Six zones across the Salento peninsula, scored with the same model below &mdash; area, land cover, humidity and risk at a glance.</p>
+
+    <div class="dash-summary" id="dashSummary"></div>
+
+    <div class="dash-map-wrap">
+      <div>
+        <div class="map-frame" style="margin-bottom:6px;">
+          <img class="sat-img" id="satImgDash" alt="NASA satellite imagery of the Salento peninsula">
+          <div class="map-loading" id="dashMapLoading"><span class="spinner"></span>Loading real NASA satellite imagery&hellip;</div>
+          <svg class="region-map" id="dashMap" viewBox="0 0 400 520"></svg>
+        </div>
+        <p class="map-src-note" id="dashMapNote">Loading satellite imagery&hellip;</p>
+        <div class="legend" style="margin-top:10px;">
+          <span><span class="dot" style="background:var(--low)"></span>Low risk zone</span>
+          <span><span class="dot" style="background:var(--med)"></span>Medium risk zone</span>
+          <span><span class="dot" style="background:var(--high)"></span>High risk zone</span>
+        </div>
+        <div class="map-legend-list" id="dashMapLegendList"></div>
+      </div>
+      <div class="zone-grid" id="zoneGrid"></div>
+    </div>
+
+    <h3 style="margin-top:34px; font-size:1rem;">Infected zones on satellite imagery</h3>
+    <p class="sub" style="margin-bottom:10px;">Real satellite imagery with the infected zones marked. Each numbered circle is a monitored zone, sized by its area and coloured by predicted risk. The dark ring marks the 2013 first detection at Gallipoli. Click the map to zoom with your mouse wheel, and click a circle to open that zone in Google Maps below.</p>
+    <div id="infMap" style="width:100%; height:420px; border:1px solid var(--line); border-radius:4px; background:#222;"></div>
+    <div class="legend" style="margin-top:10px;">
+      <span><span class="dot" style="background:var(--high)"></span>High risk zone</span>
+      <span><span class="dot" style="background:var(--med)"></span>Medium risk zone</span>
+      <span><span class="dot" style="background:var(--low)"></span>Low risk zone</span>
+      <span><span class="dot" style="background:#fff; border:2px solid #000; width:7px; height:7px;"></span>First detection, 2013</span>
+    </div>
+
+    <h3 style="margin-top:34px; font-size:1rem;">Zoom into any zone on Google Maps</h3>
+    <p class="sub" style="margin-bottom:12px;">Pick a zone (or click its card above) and the map jumps there. Switch to satellite to see the real olive groves and judge the land cover yourself.</p>
+    <div id="gzChips" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;"></div>
+    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:10px;">
+      <button type="button" class="locate-btn" id="gzMapBtn" style="padding:6px 14px;">Map</button>
+      <button type="button" class="locate-btn" id="gzSatBtn" style="padding:6px 14px; background:transparent; color:var(--ink); border:1px solid var(--line);">Satellite</button>
+      <span class="map-src-note" id="gzInfo" style="margin:0;"></span>
+    </div>
+    <iframe id="gzMap" title="Google Map of the selected zone in Salento, Puglia, Italy" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="width:100%; height:420px; border:1px solid var(--line); border-radius:4px;"></iframe>
+    <p class="map-src-note" style="margin-top:6px;"><a id="gzOpen" href="https://www.google.com/maps/search/?api=1&amp;query=Salento,+Lecce,+Italy" target="_blank" rel="noopener">Open in Google Maps</a></p>
   </div>
 </section>
 
