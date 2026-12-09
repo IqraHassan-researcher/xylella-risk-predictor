@@ -803,7 +803,7 @@ footer{
         <div class="dash-summary" id="lrSummary"></div>
         <h4 style="font-size:0.85rem; margin-top:14px; margin-bottom:2px;">Surrounding crop areas &amp; risk</h4>
         <div class="lr-near-list" id="lrNearList"></div>
-        <iframe class="lr-gmap" id="lrGmap" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <p class="map-src-note" style="margin-top:12px;"><a href="#zoneMapCard">Show this location on the map below &darr;</a></p>
       </div>
     </div>
 
@@ -830,26 +830,28 @@ footer{
       <div class="zone-grid" id="zoneGrid"></div>
     </div>
 
-    <h3 style="margin-top:34px; font-size:1rem;">Infected zones on satellite imagery</h3>
-    <p class="sub" style="margin-bottom:10px;">Real satellite imagery with the infected zones marked. Each numbered circle is a monitored zone, sized by its area and coloured by predicted risk. The dark ring marks the 2013 first detection at Gallipoli. Click the map to zoom with your mouse wheel, and click a circle to open that zone in Google Maps below.</p>
-    <div id="infMap" style="width:100%; height:420px; border:1px solid var(--line); border-radius:4px; background:#222;"></div>
+    <div id="zoneMapCard">
+    <h3 style="margin-top:34px; font-size:1rem;">Map of the infected zones</h3>
+    <p class="sub" style="margin-bottom:12px;">One map, three views. Pick a zone, then switch between satellite imagery with the zones marked, the Google road map, and Google satellite. Numbered circles are sized by area and coloured by predicted risk. The dark ring marks the 2013 first detection at Gallipoli.</p>
+    <div id="gzChips" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;"></div>
+    <div id="gzViews" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:10px;">
+      <button type="button" class="locate-btn" data-view="zones" style="padding:6px 14px;">Satellite + zones</button>
+      <button type="button" class="locate-btn" data-view="m" style="padding:6px 14px;">Google map</button>
+      <button type="button" class="locate-btn" data-view="k" style="padding:6px 14px;">Google satellite</button>
+      <span class="map-src-note" id="gzInfo" style="margin:0;"></span>
+    </div>
+    <div style="position:relative; width:100%; height:440px;">
+      <div id="infMap" style="position:absolute; inset:0; border:1px solid var(--line); border-radius:4px; background:#222;"></div>
+      <iframe id="gzMap" title="Google Map of the selected zone in Salento, Puglia, Italy" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="position:absolute; inset:0; width:100%; height:100%; border:1px solid var(--line); border-radius:4px; display:none;"></iframe>
+    </div>
     <div class="legend" style="margin-top:10px;">
       <span><span class="dot" style="background:var(--high)"></span>High risk zone</span>
       <span><span class="dot" style="background:var(--med)"></span>Medium risk zone</span>
       <span><span class="dot" style="background:var(--low)"></span>Low risk zone</span>
       <span><span class="dot" style="background:#fff; border:2px solid #000; width:7px; height:7px;"></span>First detection, 2013</span>
     </div>
-
-    <h3 style="margin-top:34px; font-size:1rem;">Zoom into any zone on Google Maps</h3>
-    <p class="sub" style="margin-bottom:12px;">Pick a zone (or click its card above) and the map jumps there. Switch to satellite to see the real olive groves and judge the land cover yourself.</p>
-    <div id="gzChips" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;"></div>
-    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:10px;">
-      <button type="button" class="locate-btn" id="gzMapBtn" style="padding:6px 14px;">Map</button>
-      <button type="button" class="locate-btn" id="gzSatBtn" style="padding:6px 14px; background:transparent; color:var(--ink); border:1px solid var(--line);">Satellite</button>
-      <span class="map-src-note" id="gzInfo" style="margin:0;"></span>
-    </div>
-    <iframe id="gzMap" title="Google Map of the selected zone in Salento, Puglia, Italy" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="width:100%; height:420px; border:1px solid var(--line); border-radius:4px;"></iframe>
     <p class="map-src-note" style="margin-top:6px;"><a id="gzOpen" href="https://www.google.com/maps/search/?api=1&amp;query=Salento,+Lecce,+Italy" target="_blank" rel="noopener">Open in Google Maps</a></p>
+    </div>
   </div>
 </section>
 
@@ -1464,60 +1466,89 @@ footer{
   renderZoneGrid();
   loadDashSatellite();
 
-  // --- Google Maps zone viewer: jump to any monitored zone, map or satellite ---
+  // --- single zone map: satellite + zones (Leaflet) or Google map / Google satellite ---
   var gzMap = document.getElementById('gzMap');
-  var gzMode = 'm';
-  var gzIdx = 0;
-  function setGz(idx, mode){
-    if (!gzMap) return;
-    gzIdx = idx; if (mode) gzMode = mode;
+  var infEl = document.getElementById('infMap');
+  var infMap = null, infMarker = null, infBounds = [];
+  var gzView = 'zones', gzIdx = 0, gzPoint = null;
+  var infDirs = ['left', 'top', 'left', 'right', 'right', 'right'];
+  var infColors = { high: '#9c3b2b', med: '#b5852f', low: '#5b7a3a' };
+
+  function gzPos(){ return gzPoint ? gzPoint : { lat: ZONES[gzIdx].lat, lon: ZONES[gzIdx].lon }; }
+
+  function setView(view){
+    gzView = view;
+    var pos = gzPos();
+    var isZones = (view === 'zones');
+    infEl.style.display = isZones ? 'block' : 'none';
+    gzMap.style.display = isZones ? 'none' : 'block';
+    if (isZones){
+      if (infMap){ infMap.invalidateSize(); infMap.setView([pos.lat, pos.lon], gzPoint ? 12 : 11); }
+    } else {
+      gzMap.src = 'https://www.google.com/maps?q=' + pos.lat + ',' + pos.lon + '&z=13&t=' + view + '&output=embed';
+    }
+    document.getElementById('gzOpen').href = 'https://www.google.com/maps/search/?api=1&query=' + pos.lat + ',' + pos.lon;
+    Array.prototype.forEach.call(document.querySelectorAll('#gzViews button'), function(b){
+      var on = b.getAttribute('data-view') === view;
+      b.style.cssText = 'padding:6px 14px;' + (on ? '' : 'background:transparent;color:var(--ink);border:1px solid var(--line);');
+    });
+  }
+
+  function selectZone(idx, view){
+    gzIdx = idx; gzPoint = null;
+    if (infMarker && infMap){ infMap.removeLayer(infMarker); infMarker = null; }
     var z = ZONES[idx];
-    gzMap.src = 'https://www.google.com/maps?q=' + z.lat + ',' + z.lon + '&z=13&t=' + gzMode + '&output=embed';
-    document.getElementById('gzOpen').href = 'https://www.google.com/maps/search/?api=1&query=' + z.lat + ',' + z.lon;
-    document.getElementById('gzInfo').textContent = z.name + ' · ' + z.land + ' · predicted risk ' + Math.round(z.risk * 100) + '% (' + z.badge.label + ')';
+    document.getElementById('gzInfo').textContent = z.name + ' \u00b7 ' + z.land + ' \u00b7 predicted risk ' + Math.round(z.risk * 100) + '% (' + z.badge.label + ')';
     Array.prototype.forEach.call(document.querySelectorAll('#gzChips button'), function(b, i){
       b.style.outline = (i === idx) ? '2px solid var(--olive-dark)' : 'none';
     });
-    var mb = document.getElementById('gzMapBtn'), sb = document.getElementById('gzSatBtn');
-    mb.style.cssText = 'padding:6px 14px;' + (gzMode === 'm' ? '' : 'background:transparent;color:var(--ink);border:1px solid var(--line);');
-    sb.style.cssText = 'padding:6px 14px;' + (gzMode === 'k' ? '' : 'background:transparent;color:var(--ink);border:1px solid var(--line);');
+    setView(view || gzView);
   }
-  if (gzMap){
+
+  window.focusMapAt = function(lat, lon, name){
+    gzPoint = { lat: lat, lon: lon };
+    if (infMap){
+      if (infMarker) infMap.removeLayer(infMarker);
+      infMarker = L.marker([lat, lon]).addTo(infMap).bindTooltip('Searched: ' + name, { permanent: true, direction: 'top' });
+    }
+    document.getElementById('gzInfo').textContent = 'Searched location: ' + name;
+    Array.prototype.forEach.call(document.querySelectorAll('#gzChips button'), function(b){ b.style.outline = 'none'; });
+    setView(gzView);
+  };
+
+  if (gzMap && infEl){
     document.getElementById('gzChips').innerHTML = ZONES.map(function(z, i){
       return '<button type="button" data-gz="' + i + '" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;font:inherit;font-size:0.85rem;cursor:pointer;"><span style="width:9px;height:9px;border-radius:50%;background:' + riskColorVar(z.badge) + ';"></span>' + z.name + '</button>';
     }).join('');
     Array.prototype.forEach.call(document.querySelectorAll('#gzChips button'), function(b){
-      b.addEventListener('click', function(){ setGz(parseInt(b.getAttribute('data-gz'), 10)); });
+      b.addEventListener('click', function(){ selectZone(parseInt(b.getAttribute('data-gz'), 10)); });
     });
-    document.getElementById('gzMapBtn').addEventListener('click', function(){ setGz(gzIdx, 'm'); });
-    document.getElementById('gzSatBtn').addEventListener('click', function(){ setGz(gzIdx, 'k'); });
+    Array.prototype.forEach.call(document.querySelectorAll('#gzViews button'), function(b){
+      b.addEventListener('click', function(){ setView(b.getAttribute('data-view')); });
+    });
     Array.prototype.forEach.call(document.querySelectorAll('#zoneGrid .zone-card'), function(card){
-      card.addEventListener('click', function(){ setGz(parseInt(card.getAttribute('data-idx'), 10)); });
+      card.addEventListener('click', function(){ selectZone(parseInt(card.getAttribute('data-idx'), 10)); });
     });
-    setGz(0, 'm');
-  }
 
-  // --- satellite map of infected zones (Leaflet + Esri World Imagery) ---
-  var infEl = document.getElementById('infMap');
-  if (infEl && window.L){
-    var infMap = L.map(infEl, { scrollWheelZoom: false }).setView([40.15, 18.03], 10);
-    infMap.on('click', function(){ infMap.scrollWheelZoom.enable(); });
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 17, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics'
-    }).addTo(infMap);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 17, opacity: 0.9 }).addTo(infMap);
-    var infColors = { high: '#9c3b2b', med: '#b5852f', low: '#5b7a3a' };
-    var infBounds = [];
-    var infDirs = ['left', 'top', 'left', 'right', 'right', 'right'];
-    ZONES.forEach(function(z, i){
-      var c = infColors[z.badge.cls];
-      var circle = L.circle([z.lat, z.lon], { radius: Math.sqrt(z.areaKm2 / Math.PI) * 1000, color: c, weight: 2, fillColor: c, fillOpacity: 0.45 }).addTo(infMap);
-      circle.bindTooltip((i + 1) + '. ' + z.name + ' ' + Math.round(z.risk * 100) + '%', { permanent: true, direction: infDirs[i] || 'right', offset: infDirs[i] === 'left' ? [-8, 0] : (infDirs[i] === 'top' ? [14, -12] : [8, 0]), className: 'inf-label' });
-      circle.on('click', function(){ setGz(i); document.getElementById('gzMap').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
-      infBounds.push([z.lat, z.lon]);
-    });
-    L.circleMarker([ZONES[0].lat, ZONES[0].lon], { radius: 6, color: '#000', weight: 3, fillColor: '#fff', fillOpacity: 1 }).addTo(infMap).bindTooltip('Gallipoli: first detection, 2013');
-    infMap.fitBounds(infBounds, { padding: [40, 40], maxZoom: 11 });
+    if (window.L){
+      infMap = L.map(infEl, { scrollWheelZoom: false }).setView([40.15, 18.03], 10);
+      infMap.on('click', function(){ infMap.scrollWheelZoom.enable(); });
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 17, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics'
+      }).addTo(infMap);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 17, opacity: 0.9 }).addTo(infMap);
+      ZONES.forEach(function(z, i){
+        var c = infColors[z.badge.cls];
+        var circle = L.circle([z.lat, z.lon], { radius: Math.sqrt(z.areaKm2 / Math.PI) * 1000, color: c, weight: 2, fillColor: c, fillOpacity: 0.45 }).addTo(infMap);
+        circle.bindTooltip((i + 1) + '. ' + z.name + ' ' + Math.round(z.risk * 100) + '%', { permanent: true, direction: infDirs[i] || 'right', offset: infDirs[i] === 'left' ? [-8, 0] : (infDirs[i] === 'top' ? [14, -12] : [8, 0]), className: 'inf-label' });
+        circle.on('click', function(){ selectZone(i); });
+        infBounds.push([z.lat, z.lon]);
+      });
+      L.circleMarker([ZONES[0].lat, ZONES[0].lon], { radius: 6, color: '#000', weight: 3, fillColor: '#fff', fillOpacity: 1 }).addTo(infMap).bindTooltip('Gallipoli: first detection, 2013');
+      infMap.fitBounds(infBounds, { padding: [40, 40], maxZoom: 11 });
+    }
+    selectZone(0, 'zones');
+    if (infMap && infBounds) infMap.fitBounds(infBounds, { padding: [40, 40], maxZoom: 11 });
   }
 
   // --- live location lookup (real geocoding via OpenStreetMap Nominatim, Italy-restricted) ---
@@ -1593,9 +1624,7 @@ footer{
 
     lookupResult.classList.add('show');
 
-    var gmap = document.getElementById('lrGmap');
-    gmap.src = 'https://www.google.com/maps?q=' + lat + ',' + lon + '&z=13&output=embed';
-    gmap.classList.add('show');
+    if (window.focusMapAt) window.focusMapAt(lat, lon, lrName.textContent);
   }
 
   lookupBtn.addEventListener('click', runLookup);
