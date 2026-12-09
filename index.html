@@ -686,20 +686,6 @@ footer{
 
 <section class="panel">
   <div class="wrap">
-    <h2>Does the model behave as the science says?</h2>
-    <p class="sub">Live consistency checks: each row changes one factor and tests that the score moves the way published research says it should. All numbers come from the same formula as the predictor at the end of this page.</p>
-    <div style="overflow-x:auto;">
-      <table id="sanityTable" style="width:100%; border-collapse:collapse; font-size:0.88rem;">
-        <thead><tr style="text-align:left; border-bottom:2px solid var(--line);"><th style="padding:8px 10px;">Check</th><th style="padding:8px 10px;">Expected</th><th style="padding:8px 10px;">Model result</th><th style="padding:8px 10px;">Verdict</th></tr></thead>
-        <tbody id="sanityBody"></tbody>
-      </table>
-    </div>
-    <p class="map-src-note" style="margin-top:12px;"><strong>What this is not:</strong> an accuracy score. These checks show the formula is consistent with published thresholds. Measuring true accuracy needs labelled infected and clean parcels, which is step 1 of the training plan below.</p>
-  </div>
-</section>
-
-<section class="panel">
-  <div class="wrap">
     <h2>Check any location in Italy (risk predictor)</h2>
     <p class="sub">Type an address, town or landmark anywhere in Italy. We geocode it, then report the real distance to the nearest known Xylella outbreak zones and the surrounding crop risk &mdash; focused on the Salento peninsula (Lecce province), the area we're targeting.</p>
 
@@ -961,6 +947,20 @@ footer{
       </div>
     </div>
 
+  </div>
+</section>
+
+<section class="panel">
+  <div class="wrap">
+    <h2>Quick check: does the model make sense?</h2>
+    <p class="sub">Each row changes one thing and checks that the risk moves the way scientists expect. These numbers come live from the same formula as the predictor above. A sensible model passes every row.</p>
+    <div style="overflow-x:auto;">
+      <table id="sanityTable" style="width:100%; border-collapse:collapse; font-size:0.88rem;">
+        <thead><tr style="text-align:left; border-bottom:2px solid var(--line);"><th style="padding:8px 10px;">What we change</th><th style="padding:8px 10px;">What science expects</th><th style="padding:8px 10px;">What the model gives</th><th style="padding:8px 10px;">Result</th></tr></thead>
+        <tbody id="sanityBody"></tbody>
+      </table>
+    </div>
+    <p class="map-src-note" style="margin-top:12px;"><strong>Note:</strong> this is a logic check, not an accuracy score. It shows the formula behaves sensibly. Real accuracy needs data on infected and clean groves, which is step 1 of the training plan above.</p>
   </div>
 </section>
 
@@ -1660,18 +1660,18 @@ footer{
     function pc(x){ return Math.round(x * 100) + '%'; }
     var rows = [];
     function cmp(name, expected, aLab, aVal, bLab, bVal){
-      rows.push({ name: name, expected: expected, result: aLab + ': ' + pc(aVal) + ' vs ' + bLab + ': ' + pc(bVal), ok: aVal > bVal });
+      rows.push({ name: name, expected: expected, result: aLab + ' gives ' + pc(aVal) + ', ' + bLab + ' gives ' + pc(bVal), ok: aVal > bVal });
     }
-    cmp('Distance from outbreak', 'Closer means higher risk', '0.5 km', r({ dist: 500 }), '20 km', r({ dist: 20000 }));
-    cmp('Winter minimum', 'Mild winter means higher risk', '+6\u00b0C', r({ winter: 6 }), '\u22126\u00b0C', r({ winter: -6 }));
-    cmp('Summer temperature', 'Warm summer grows the bacterium faster', '28\u00b0C', r({ summer: 28 }), '15\u00b0C', r({ summer: 15 }));
-    cmp('Olive monoculture', 'More monoculture means higher risk', '90%', r({ host: 90 }), '20%', r({ host: 20 }));
-    cmp('Tree water stress', 'Stressed trees decline faster', '80%', r({ water: 80 }), '10%', r({ water: 10 }));
+    cmp('Distance from an outbreak', 'Closer to an outbreak means more risk', '0.5 km', r({ dist: 500 }), '20 km', r({ dist: 20000 }));
+    cmp('Winter temperature', 'Mild winters mean more risk (hard frost kills the bacterium)', '+6\u00b0C', r({ winter: 6 }), '\u22126\u00b0C', r({ winter: -6 }));
+    cmp('Summer temperature', 'Warm summers help the bacterium grow', '28\u00b0C', r({ summer: 28 }), '15\u00b0C', r({ summer: 15 }));
+    cmp('Olive-only land', 'More olive-only land means more risk', '90%', r({ host: 90 }), '20%', r({ host: 20 }));
+    cmp('Tree thirst (water stress)', 'Thirsty trees get sicker faster', '80%', r({ water: 80 }), '10%', r({ water: 10 }));
     var top = ZONES.reduce(function(m, z){ return z.risk > m.risk ? z : m; }, ZONES[0]);
     var low = ZONES.reduce(function(m, z){ return z.risk < m.risk ? z : m; }, ZONES[0]);
-    rows.push({ name: 'Zone ranking', expected: 'Index case highest, zone edge lowest', result: 'Highest: ' + top.name + ' ' + pc(top.risk) + ', lowest: ' + low.name + ' ' + pc(low.risk), ok: top.name === 'Gallipoli' && low.name === 'Lecce' });
+    rows.push({ name: 'The six zones', expected: 'First outbreak town scores highest, the zone edge lowest', result: 'Highest: ' + top.name + ' ' + pc(top.risk) + ', lowest: ' + low.name + ' ' + pc(low.risk), ok: top.name === 'Gallipoli' && low.name === 'Lecce' });
     body.innerHTML = rows.map(function(x){
-      return '<tr style="border-bottom:1px solid var(--line);"><td style="padding:8px 10px;">' + x.name + '</td><td style="padding:8px 10px;">' + x.expected + '</td><td style="padding:8px 10px;">' + x.result + '</td><td style="padding:8px 10px; font-weight:700; color:' + (x.ok ? 'var(--low)' : 'var(--high)') + ';">' + (x.ok ? 'Pass' : 'Fail') + '</td></tr>';
+      return '<tr style="border-bottom:1px solid var(--line);"><td style="padding:8px 10px;">' + x.name + '</td><td style="padding:8px 10px;">' + x.expected + '</td><td style="padding:8px 10px;">' + x.result + '</td><td style="padding:8px 10px; font-weight:700; color:' + (x.ok ? 'var(--low)' : 'var(--high)') + ';">' + (x.ok ? 'Matches' : 'Does not match') + '</td></tr>';
     }).join('');
   })();
 
