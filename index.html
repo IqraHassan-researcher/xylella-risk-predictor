@@ -730,138 +730,45 @@ footer{
 
 <section class="panel">
   <div class="wrap">
-    <h2>Try the predictor yourself</h2>
-    <p class="sub">Move the sliders to describe a grove's site conditions. The score below updates live.</p>
-
-    <div class="map-card">
-      <div class="map-head">
-        <div>
-          <h3>Locate the grove</h3>
-          <p class="caption">Zoomed to the Salento peninsula, the original 2013 infected zone. Satellite view loads real NASA imagery when online.</p>
-        </div>
-      </div>
-      <div class="locate-row">
-        <button type="button" class="locate-btn" id="locateBtn">Detect my location</button>
-        <span class="locate-status" id="locateStatus">Or drag the distance slider below manually.</span>
-      </div>
-      <div class="map-frame">
-        <img class="sat-img" id="satImg" alt="NASA satellite imagery of the Salento peninsula">
-        <div class="map-loading" id="mapLoading"><span class="spinner"></span>Loading real NASA satellite imagery&hellip;</div>
-        <svg class="region-map" id="regionMap" viewBox="0 0 400 520"></svg>
-      </div>
-      <p class="map-src-note" id="mapSrcNote">Loading satellite imagery&hellip;</p>
-      <div class="legend">
-        <span><span class="dot" style="background:var(--high)"></span>Known outbreak town (2013 infected zone)</span>
-        <span><span class="dot" style="background:var(--olive-dark)"></span>Your grove (detected)</span>
-      </div>
-      <div class="map-legend-list" id="mapLegendList"></div>
+    <h2>How the training would actually work</h2>
+    <p class="sub">A step-by-step path from today's hand-set formula to a model that helps reduce real outbreaks.</p>
+    <img src="images/training-flowchart.svg" alt="Flowchart: data feeds six steps &mdash; build labeled examples, split by time, combine two models, make a risk map, act early, retrain every season" style="width:100%; max-width:680px; display:block; margin:0 auto 28px; height:auto;">
+    <div class="roadmap-card" style="margin-bottom:28px;">
+      <h3>Data we would need</h3>
+      <ul>
+        <li><strong>Satellite imagery</strong> &mdash; Sentinel-2 / Landsat NDVI, to detect declining trees automatically</li>
+        <li><strong>Climate records</strong> &mdash; ECMWF/Copernicus daily temperature, humidity and wind</li>
+        <li><strong>Outbreak registries</strong> &mdash; EFSA and EPPO confirmed-case locations and dates, as labeled training examples</li>
+        <li><strong>Vector monitoring</strong> &mdash; field trap counts for the meadow spittlebug</li>
+        <li><strong>Land-use maps</strong> &mdash; olive monoculture density and irrigation records</li>
+      </ul>
     </div>
-
-    <div class="infect-card">
-      <img src="images/leaf-scorch.jpg" alt="Olive branch showing bronzed, scorched leaves from Olive Quick Decline Syndrome" class="infect-photo">
-      <div class="infect-text">
-        <h4>What leaf scorch looks like</h4>
-        <p>Infected olive trees show progressive leaf scorching and bronzing starting at branch tips, followed by twig dieback and canopy thinning &mdash; the visible signs of Olive Quick Decline Syndrome, pictured here. Field diagnosis still requires lab confirmation (PCR/ELISA testing), not visual inspection alone.</p>
-        <p style="margin-top:10px; font-size:0.78rem; color:var(--ink-soft);">Photo provided by the site author. Further reference photos:
-          <a href="https://gd.eppo.int/taxon/XYLEFA/photos" target="_blank" rel="noopener">EPPO Global Database</a>
-        </p>
+    <div class="factor-list" style="margin-top:20px;">
+      <div class="factor-item">
+        <span class="factor-num">1</span>
+        <div><h4>Build labeled examples from outbreak history</h4><p>Every EFSA/EPPO confirmed-infection record becomes a positive example; every surveyed, still-clean parcel in the same region becomes a negative one &mdash; each tagged with its location, date, and the climate/vector/host conditions at that time.</p></div>
       </div>
-    </div>
-
-    <div class="infect-card">
-      <img src="images/spittlebug.jpg" alt="Meadow spittlebug (Philaenus spumarius), the insect vector, on a plant stem with spittle" class="infect-photo">
-      <div class="infect-text">
-        <h4>The vector: meadow spittlebug</h4>
-        <p><em>Philaenus spumarius</em> (pictured) is the main vector in Europe. Nymphs develop inside the foamy "spittle" shown here, sheltered in ground vegetation over winter; adults then carry the bacterium between plants as they feed, usually over short distances of a few hundred meters per season.</p>
-        <p style="margin-top:10px; font-size:0.78rem; color:var(--ink-soft);">Photo provided by the site author.</p>
+      <div class="factor-item">
+        <span class="factor-num">2</span>
+        <div><h4>Train on the past, test on what happened next</h4><p>Train the model on confirmed cases up to a cutoff year, then check it against outbreaks confirmed afterward &mdash; a temporal split, not a random one, so the model is judged on real forecasting, not hindsight.</p></div>
+      </div>
+      <div class="factor-item">
+        <span class="factor-num">3</span>
+        <div><h4>Combine a tabular model with satellite time series</h4><p>A gradient-boosted tree model (e.g. XGBoost) on the five tabular factors, combined with a model reading NDVI canopy-stress trends from Sentinel-2 imagery over time &mdash; catching early decline before it is visible on the ground.</p></div>
+      </div>
+      <div class="factor-item">
+        <span class="factor-num">4</span>
+        <div><h4>Output a risk map, not a single number</h4><p>Score every parcel in the region, not just the six zones shown here, producing a continuously updated map of where infection is most likely to appear next.</p></div>
+      </div>
+      <div class="factor-item">
+        <span class="factor-num">5</span>
+        <div><h4>Use the map to act before infection spreads</h4><p>Direct limited inspection and lab-testing resources to the highest-risk uninfected parcels first, place buffer zones where the model says spread is likeliest rather than a uniform radius, and remove confirmed-infected trees before the next vector season begins.</p></div>
+      </div>
+      <div class="factor-item">
+        <span class="factor-num">6</span>
+        <div><h4>Retrain every season</h4><p>Each new confirmed case or cleared survey becomes a new training example, so the model's picture of the outbreak sharpens year over year instead of staying fixed.</p></div>
       </div>
     </div>
-
-    <div class="infect-card">
-      <img src="images/olives-branch.jpg" alt="Ripening olives, green and black, on a healthy branch" class="infect-photo">
-      <div class="infect-text">
-        <h4>A healthy crop, for contrast</h4>
-        <p>This is what an unaffected olive branch looks like &mdash; green, turning-black fruit and uniformly grey-green foliage, with none of the bronze scorching or dieback shown above.</p>
-        <p style="margin-top:10px; font-size:0.78rem; color:var(--ink-soft);">Photo provided by the site author.</p>
-      </div>
-    </div>
-
-    <div class="grid">
-      <div class="controls">
-        <div class="field">
-          <label for="dist">Distance from nearest known outbreak <span class="val" id="distVal">500 m</span></label>
-          <input type="range" id="dist" min="0" max="20000" step="50" value="500">
-          <small>Vector-driven spread is typically local; risk decays sharply beyond ~1&ndash;2 km per EFSA epidemiological models.</small>
-        </div>
-        <div class="field">
-          <label for="winter">Average winter minimum temperature <span class="val" id="winterVal">6.0&deg;C</span></label>
-          <input type="range" id="winter" min="-10" max="15" step="0.5" value="6">
-          <small>Bacterial populations collapse below about &minus;4.5&deg;C to &minus;4.1&deg;C (Bodino et al., 2020); risk rises sharply above 0&deg;C.</small>
-        </div>
-        <div class="field">
-          <label for="summer">Average summer temperature <span class="val" id="summerVal">28&deg;C</span></label>
-          <input type="range" id="summer" min="15" max="40" step="0.5" value="28">
-          <small>Bacterial multiplication is fastest between roughly 25&deg;C and 32&deg;C; growth slows outside that band.</small>
-        </div>
-        <div class="field">
-          <label for="humidity">Relative humidity <span class="val" id="humidityVal">55%</span></label>
-          <input type="range" id="humidity" min="20" max="95" step="1" value="55">
-          <small>Moderate humidity favors spittlebug nymph survival in spring ground vegetation.</small>
-        </div>
-        <div class="field">
-          <label for="veg">Ground vegetation cover near trees <span class="val" id="vegVal">40%</span></label>
-          <input type="range" id="veg" min="0" max="100" step="5" value="40">
-          <small>Dense spontaneous vegetation hosts spittlebug nymphs over winter &mdash; a key control-management lever.</small>
-        </div>
-        <div class="field">
-          <label for="wind">Prevailing wind speed <span class="val" id="windVal">8 km/h</span></label>
-          <input type="range" id="wind" min="0" max="40" step="1" value="8">
-          <small>Light wind (5&ndash;15 km/h) aids adult spittlebug short hops; strong wind suppresses flight activity.</small>
-        </div>
-        <div class="field">
-          <label for="hostDensity">Host-plant (olive) monoculture density <span class="val" id="hostDensityVal">70%</span></label>
-          <input type="range" id="hostDensity" min="0" max="100" step="5" value="70">
-          <small>Continuous olive monoculture gives the vector and bacterium an unbroken path between trees, with little non-host buffer.</small>
-        </div>
-        <div class="field">
-          <label for="waterStress">Tree drought / water stress <span class="val" id="waterStressVal">30%</span></label>
-          <input type="range" id="waterStress" min="0" max="100" step="5" value="30">
-          <small>Water-stressed trees show more severe symptom expression and faster decline once infected.</small>
-        </div>
-      </div>
-
-      <div class="readout">
-        <div class="badge-card">
-          <div class="eyebrow">Estimated risk</div>
-          <div class="score" id="scoreNum">&mdash;%</div>
-          <span class="badge" id="badge">&mdash;</span>
-          <p class="caption" id="badgeCaption"></p>
-        </div>
-        <div class="chart-card">
-          <h3>Risk vs. distance from outbreak</h3>
-          <p class="caption">Other factors held at current slider values &middot; your site marked</p>
-          <svg class="chart" id="distChart" viewBox="0 0 320 196"></svg>
-          <div class="chart-tooltip" id="chartTooltip"></div>
-          <div class="chart-legend">
-            <span><span class="sw" style="background:var(--rust); opacity:0.3;"></span>Model curve</span>
-            <span><span class="sw" style="background:var(--rust); opacity:0.12;"></span>Uncertainty band (&plusmn;)</span>
-            <span><span class="sw" style="background:var(--card); border:1.5px solid var(--olive-dark);"></span>Monitored zone (actual)</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <h3 style="margin-top:34px; font-size:1rem;">The formula behind the score</h3>
-    <p class="sub" style="margin-bottom:10px;">A logistic (sigmoid) model combining four weighted, literature-grounded factors:</p>
-    <div class="formula" id="formulaBox"></div>
-  </div>
-</section>
-
-<section class="panel">
-  <div class="wrap">
-    <h2>How the model would be trained</h2>
-    <p class="sub">From outbreak data to a yearly-updated risk map &mdash; the six steps in one picture.</p>
-    <img src="images/training-flowchart.svg" alt="Flowchart: data feeds six steps &mdash; build labeled examples, split by time, combine two models, make a risk map, act early, retrain every season" style="width:100%; max-width:680px; display:block; margin:0 auto; height:auto;">
   </div>
 </section>
 
@@ -900,23 +807,13 @@ footer{
     <h2>Turning this prototype into a trained model</h2>
     <p class="sub">This page runs on a hand-set formula, not a trained AI. Here is what that would take.</p>
     <div class="roadmap-grid">
-      <div class="roadmap-card">
+      <div class="roadmap-card" style="grid-column:1 / -1;">
         <h3>Target sites</h3>
         <ul>
           <li><strong>Gallipoli</strong> &mdash; the 2013 index case</li>
           <li><strong>Alezio, Nard&ograve;, Galatone, Taviano</strong> &mdash; the original demarcated infected zone</li>
           <li><strong>Lecce</strong> &mdash; the northern edge of the containment zone, where spread is still active</li>
           <li>Region: <strong>Salento peninsula, Lecce province, Puglia, Italy</strong></li>
-        </ul>
-      </div>
-      <div class="roadmap-card">
-        <h3>Data we would need</h3>
-        <ul>
-          <li><strong>Satellite imagery</strong> &mdash; Sentinel-2 / Landsat NDVI, to detect declining trees automatically</li>
-          <li><strong>Climate records</strong> &mdash; ECMWF/Copernicus daily temperature, humidity and wind</li>
-          <li><strong>Outbreak registries</strong> &mdash; EFSA and EPPO confirmed-case locations and dates, as labeled training examples</li>
-          <li><strong>Vector monitoring</strong> &mdash; field trap counts for the meadow spittlebug</li>
-          <li><strong>Land-use maps</strong> &mdash; olive monoculture density and irrigation records</li>
         </ul>
       </div>
       <div class="roadmap-card" style="grid-column:1 / -1;">
@@ -928,35 +825,6 @@ footer{
           <li><a href="https://dataspace.copernicus.eu" target="_blank" rel="noopener"><strong>Copernicus Data Space Ecosystem</strong></a> &mdash; free, but requires a free account.</li>
           <li><a href="https://www.earthdata.nasa.gov/gibs" target="_blank" rel="noopener"><strong>NASA Earthdata / GIBS</strong></a> &mdash; genuinely open, no login &mdash; the imagery already used on this page.</li>
         </ul>
-      </div>
-    </div>
-
-    <h3 style="font-size:1.1rem; margin-top:40px; margin-bottom:6px;">How the training would actually work</h3>
-    <p class="sub">A step-by-step path from today's hand-set formula to a model that helps reduce real outbreaks.</p>
-    <div class="factor-list" style="margin-top:20px;">
-      <div class="factor-item">
-        <span class="factor-num">1</span>
-        <div><h4>Build labeled examples from outbreak history</h4><p>Every EFSA/EPPO confirmed-infection record becomes a positive example; every surveyed, still-clean parcel in the same region becomes a negative one &mdash; each tagged with its location, date, and the climate/vector/host conditions at that time.</p></div>
-      </div>
-      <div class="factor-item">
-        <span class="factor-num">2</span>
-        <div><h4>Train on the past, test on what happened next</h4><p>Train the model on confirmed cases up to a cutoff year, then check it against outbreaks confirmed afterward &mdash; a temporal split, not a random one, so the model is judged on real forecasting, not hindsight.</p></div>
-      </div>
-      <div class="factor-item">
-        <span class="factor-num">3</span>
-        <div><h4>Combine a tabular model with satellite time series</h4><p>A gradient-boosted tree model (e.g. XGBoost) on the five tabular factors, combined with a model reading NDVI canopy-stress trends from Sentinel-2 imagery over time &mdash; catching early decline before it is visible on the ground.</p></div>
-      </div>
-      <div class="factor-item">
-        <span class="factor-num">4</span>
-        <div><h4>Output a risk map, not a single number</h4><p>Score every parcel in the region, not just the six zones shown here, producing a continuously updated map of where infection is most likely to appear next.</p></div>
-      </div>
-      <div class="factor-item">
-        <span class="factor-num">5</span>
-        <div><h4>Use the map to act before infection spreads</h4><p>Direct limited inspection and lab-testing resources to the highest-risk uninfected parcels first, place buffer zones where the model says spread is likeliest rather than a uniform radius, and remove confirmed-infected trees before the next vector season begins.</p></div>
-      </div>
-      <div class="factor-item">
-        <span class="factor-num">6</span>
-        <div><h4>Retrain every season</h4><p>Each new confirmed case or cleared survey becomes a new training example, so the model's picture of the outbreak sharpens year over year instead of staying fixed.</p></div>
       </div>
     </div>
   </div>
@@ -979,6 +847,7 @@ footer{
 
   var ids = ['dist','winter','summer','humidity','veg','wind','hostDensity','waterStress'];
   var els = {};
+  var hasPredictor = !!document.getElementById('dist');
   ids.forEach(function(id){ els[id] = document.getElementById(id); });
 
   var labelFmt = {
@@ -1229,6 +1098,7 @@ footer{
   }
 
   function update(){
+    if (!hasPredictor) return;
     ids.forEach(function(id){
       document.getElementById(id + 'Val').textContent = labelFmt[id](els[id].value);
     });
@@ -1343,9 +1213,9 @@ footer{
     satImg.onerror = function(){ satState = 'failed'; mapLoading.hidden = true; drawMap(); };
     satImg.src = GIBS_URL;
   }
-  loadSatellite();
+  if (hasPredictor) loadSatellite();
 
-  locateBtn.addEventListener('click', function(){
+  if (locateBtn) locateBtn.addEventListener('click', function(){
     if (!('geolocation' in navigator)){
       locateStatus.textContent = 'Geolocation is not available in this browser.';
       return;
@@ -1374,7 +1244,7 @@ footer{
     }, { timeout: 10000 });
   });
 
-  drawMap();
+  if (hasPredictor) drawMap();
 
   // --- regional dashboard: six zones scored with the same riskScore() model ---
 
@@ -1566,7 +1436,7 @@ footer{
   lookupBtn.addEventListener('click', runLookup);
   lookupInput.addEventListener('keydown', function(e){ if (e.key === 'Enter') runLookup(); });
 
-  ids.forEach(function(id){ els[id].addEventListener('input', update); });
+  if (hasPredictor) ids.forEach(function(id){ els[id].addEventListener('input', update); });
   update();
 })();
 </script>
