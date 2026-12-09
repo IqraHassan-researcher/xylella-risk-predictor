@@ -586,8 +586,11 @@ footer{
   font-size:0.75rem;
   border-top:1px solid var(--line);
 }
+  .inf-label{background:rgba(20,20,20,0.78); border:0; color:#fff; font:600 12px/1.2 'JetBrains Mono',monospace; padding:3px 7px; box-shadow:none;}
+  .inf-label::before{display:none;}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 
 <section class="hero">
   <div class="wrap">
@@ -609,6 +612,7 @@ footer{
     <div class="eyebrow">The problem</div>
     <h2>The impact on the land</h2>
     <p class="sub">Beyond individual trees, the epidemic has measurable effects on land use and local climate across Puglia.</p>
+    <p class="sub" style="margin-top:-14px;">Climate change makes it worse: milder winters let the bacterium survive farther north, and warmer springs lengthen the insect vector's active season.</p>
     <div class="land-photo-row">
       <figure style="margin:0;">
         <img src="images/grove-path.jpg" alt="Centuries-old traditional olive grove with dry-stone walls, Puglia, Italy">
@@ -631,31 +635,6 @@ footer{
       <a href="https://eur-lex.europa.eu/eli/reg_impl/2020/1201/2024-06-05" target="_blank" rel="noopener">EU Implementing Regulation 2020/1201</a> &middot;
       <a href="https://gd.eppo.int/reporting/article-7788" target="_blank" rel="noopener">EPPO Global Database reporting</a>
     </p>
-  </div>
-</section>
-
-<section class="climate-section">
-  <div class="wrap">
-    <div class="eyebrow">Climate change dynamics</div>
-    <h2>Why climate matters most of all</h2>
-    <div class="climate-row">
-      <div class="stat"><b>&uarr; range</b><span>milder winters let the bacterium overwinter farther north and at higher elevations than it currently can</span></div>
-      <div class="stat"><b>&uarr; season</b><span>warmer springs lengthen the active period for the spittlebug vector, raising cumulative spread opportunity</span></div>
-    </div>
-    <div class="factor-list" style="margin-top:24px;">
-      <div class="factor-item">
-        <span class="factor-num">1</span>
-        <div><h4>Cold winters, not host availability, set the ceiling</h4><p>Olive trees already grow across all of Europe &mdash; only cold winters hold the bacterium back.</p></div>
-      </div>
-      <div class="factor-item">
-        <span class="factor-num">2</span>
-        <div><h4>Warming raises risk everywhere</h4><p>As the climate warms, the <code class="mono">climate_suitability</code> factor above rises for any location &mdash; independent of distance from today's outbreak zones.</p></div>
-      </div>
-      <div class="factor-item">
-        <span class="factor-num">3</span>
-        <div><h4>A climate-change case study, not only a plant-disease one</h4><p>This is a direct, measurable consequence of a warming climate &mdash; exactly the coupled natural/economic process the LERH program studies.</p></div>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -757,10 +736,26 @@ footer{
       <div class="zone-grid" id="zoneGrid"></div>
     </div>
 
-    <h3 style="margin-top:34px; font-size:1rem;">Salento on Google Maps</h3>
-    <p class="sub" style="margin-bottom:10px;">Explore the region interactively: zoom, pan and switch to satellite view.</p>
-    <iframe title="Google Map of the Salento peninsula, Puglia, Italy" src="https://www.google.com/maps?q=Salento,+Lecce,+Italy&amp;z=9&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="width:100%; height:380px; border:1px solid var(--line); border-radius:4px;"></iframe>
-    <p class="map-src-note" style="margin-top:6px;"><a href="https://www.google.com/maps/search/?api=1&amp;query=Salento,+Lecce,+Italy" target="_blank" rel="noopener">Open in Google Maps</a></p>
+    <h3 style="margin-top:34px; font-size:1rem;">Infected zones on satellite imagery</h3>
+    <p class="sub" style="margin-bottom:10px;">Real satellite imagery with the infected zones marked. Each numbered circle is a monitored zone, sized by its area and coloured by predicted risk. The dark ring marks the 2013 first detection at Gallipoli. Click the map to zoom with your mouse wheel, and click a circle to open that zone in Google Maps below.</p>
+    <div id="infMap" style="width:100%; height:420px; border:1px solid var(--line); border-radius:4px; background:#222;"></div>
+    <div class="legend" style="margin-top:10px;">
+      <span><span class="dot" style="background:var(--high)"></span>High risk zone</span>
+      <span><span class="dot" style="background:var(--med)"></span>Medium risk zone</span>
+      <span><span class="dot" style="background:var(--low)"></span>Low risk zone</span>
+      <span><span class="dot" style="background:#fff; border:2px solid #000; width:7px; height:7px;"></span>First detection, 2013</span>
+    </div>
+
+    <h3 style="margin-top:34px; font-size:1rem;">Zoom into any zone on Google Maps</h3>
+    <p class="sub" style="margin-bottom:12px;">Pick a zone (or click its card above) and the map jumps there. Switch to satellite to see the real olive groves and judge the land cover yourself.</p>
+    <div id="gzChips" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;"></div>
+    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:10px;">
+      <button type="button" class="locate-btn" id="gzMapBtn" style="padding:6px 14px;">Map</button>
+      <button type="button" class="locate-btn" id="gzSatBtn" style="padding:6px 14px; background:transparent; color:var(--ink); border:1px solid var(--line);">Satellite</button>
+      <span class="map-src-note" id="gzInfo" style="margin:0;"></span>
+    </div>
+    <iframe id="gzMap" title="Google Map of the selected zone in Salento, Puglia, Italy" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="width:100%; height:420px; border:1px solid var(--line); border-radius:4px;"></iframe>
+    <p class="map-src-note" style="margin-top:6px;"><a id="gzOpen" href="https://www.google.com/maps/search/?api=1&amp;query=Salento,+Lecce,+Italy" target="_blank" rel="noopener">Open in Google Maps</a></p>
   </div>
 </section>
 
@@ -768,30 +763,6 @@ footer{
   <div class="wrap">
     <h2>Try the predictor yourself</h2>
     <p class="sub">Move the sliders to describe a grove's site conditions. The score below updates live.</p>
-
-    <div class="map-card">
-      <div class="map-head">
-        <div>
-          <h3>Locate the grove</h3>
-          <p class="caption">Zoomed to the Salento peninsula, the original 2013 infected zone. Satellite view loads real NASA imagery when online.</p>
-        </div>
-      </div>
-      <div class="locate-row">
-        <button type="button" class="locate-btn" id="locateBtn">Detect my location</button>
-        <span class="locate-status" id="locateStatus">Or drag the distance slider below manually.</span>
-      </div>
-      <div class="map-frame">
-        <img class="sat-img" id="satImg" alt="NASA satellite imagery of the Salento peninsula">
-        <div class="map-loading" id="mapLoading"><span class="spinner"></span>Loading real NASA satellite imagery&hellip;</div>
-        <svg class="region-map" id="regionMap" viewBox="0 0 400 520"></svg>
-      </div>
-      <p class="map-src-note" id="mapSrcNote">Loading satellite imagery&hellip;</p>
-      <div class="legend">
-        <span><span class="dot" style="background:var(--high)"></span>Known outbreak town (2013 infected zone)</span>
-        <span><span class="dot" style="background:var(--olive-dark)"></span>Your grove (detected)</span>
-      </div>
-      <div class="map-legend-list" id="mapLegendList"></div>
-    </div>
 
     <div class="infect-card">
       <img src="images/leaf-scorch.jpg" alt="Olive branch showing bronzed, scorched leaves from Olive Quick Decline Syndrome" class="infect-photo">
@@ -984,6 +955,7 @@ footer{
   <div class="wrap">Illustrative model for educational purposes &middot; not for operational phytosanitary decisions &middot; thresholds drawn from EFSA Xylella fastidiosa risk assessments and Bodino et al. (2020), Journal of Pest Science</div>
 </footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 (function(){
   'use strict';
@@ -1356,7 +1328,7 @@ footer{
     satImg.onerror = function(){ satState = 'failed'; mapLoading.hidden = true; drawMap(); };
     satImg.src = GIBS_URL;
   }
-  if (hasPredictor) loadSatellite();
+  if (regionMap) loadSatellite();
 
   if (locateBtn) locateBtn.addEventListener('click', function(){
     if (!('geolocation' in navigator)){
@@ -1387,7 +1359,7 @@ footer{
     }, { timeout: 10000 });
   });
 
-  if (hasPredictor) drawMap();
+  if (regionMap) drawMap();
 
   // --- regional dashboard: six zones scored with the same riskScore() model ---
 
@@ -1502,6 +1474,62 @@ footer{
   renderDashSummary();
   renderZoneGrid();
   loadDashSatellite();
+
+  // --- Google Maps zone viewer: jump to any monitored zone, map or satellite ---
+  var gzMap = document.getElementById('gzMap');
+  var gzMode = 'm';
+  var gzIdx = 0;
+  function setGz(idx, mode){
+    if (!gzMap) return;
+    gzIdx = idx; if (mode) gzMode = mode;
+    var z = ZONES[idx];
+    gzMap.src = 'https://www.google.com/maps?q=' + z.lat + ',' + z.lon + '&z=13&t=' + gzMode + '&output=embed';
+    document.getElementById('gzOpen').href = 'https://www.google.com/maps/search/?api=1&query=' + z.lat + ',' + z.lon;
+    document.getElementById('gzInfo').textContent = z.name + ' · ' + z.land + ' · predicted risk ' + Math.round(z.risk * 100) + '% (' + z.badge.label + ')';
+    Array.prototype.forEach.call(document.querySelectorAll('#gzChips button'), function(b, i){
+      b.style.outline = (i === idx) ? '2px solid var(--olive-dark)' : 'none';
+    });
+    var mb = document.getElementById('gzMapBtn'), sb = document.getElementById('gzSatBtn');
+    mb.style.cssText = 'padding:6px 14px;' + (gzMode === 'm' ? '' : 'background:transparent;color:var(--ink);border:1px solid var(--line);');
+    sb.style.cssText = 'padding:6px 14px;' + (gzMode === 'k' ? '' : 'background:transparent;color:var(--ink);border:1px solid var(--line);');
+  }
+  if (gzMap){
+    document.getElementById('gzChips').innerHTML = ZONES.map(function(z, i){
+      return '<button type="button" data-gz="' + i + '" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;font:inherit;font-size:0.85rem;cursor:pointer;"><span style="width:9px;height:9px;border-radius:50%;background:' + riskColorVar(z.badge) + ';"></span>' + z.name + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('#gzChips button'), function(b){
+      b.addEventListener('click', function(){ setGz(parseInt(b.getAttribute('data-gz'), 10)); });
+    });
+    document.getElementById('gzMapBtn').addEventListener('click', function(){ setGz(gzIdx, 'm'); });
+    document.getElementById('gzSatBtn').addEventListener('click', function(){ setGz(gzIdx, 'k'); });
+    Array.prototype.forEach.call(document.querySelectorAll('#zoneGrid .zone-card'), function(card){
+      card.addEventListener('click', function(){ setGz(parseInt(card.getAttribute('data-idx'), 10)); });
+    });
+    setGz(0, 'm');
+  }
+
+  // --- satellite map of infected zones (Leaflet + Esri World Imagery) ---
+  var infEl = document.getElementById('infMap');
+  if (infEl && window.L){
+    var infMap = L.map(infEl, { scrollWheelZoom: false }).setView([40.15, 18.03], 10);
+    infMap.on('click', function(){ infMap.scrollWheelZoom.enable(); });
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 17, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics'
+    }).addTo(infMap);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 17, opacity: 0.9 }).addTo(infMap);
+    var infColors = { high: '#9c3b2b', med: '#b5852f', low: '#5b7a3a' };
+    var infBounds = [];
+    var infDirs = ['left', 'top', 'left', 'right', 'right', 'right'];
+    ZONES.forEach(function(z, i){
+      var c = infColors[z.badge.cls];
+      var circle = L.circle([z.lat, z.lon], { radius: Math.sqrt(z.areaKm2 / Math.PI) * 1000, color: c, weight: 2, fillColor: c, fillOpacity: 0.45 }).addTo(infMap);
+      circle.bindTooltip((i + 1) + '. ' + z.name + ' ' + Math.round(z.risk * 100) + '%', { permanent: true, direction: infDirs[i] || 'right', offset: infDirs[i] === 'left' ? [-8, 0] : (infDirs[i] === 'top' ? [14, -12] : [8, 0]), className: 'inf-label' });
+      circle.on('click', function(){ setGz(i); document.getElementById('gzMap').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+      infBounds.push([z.lat, z.lon]);
+    });
+    L.circleMarker([ZONES[0].lat, ZONES[0].lon], { radius: 6, color: '#000', weight: 3, fillColor: '#fff', fillOpacity: 1 }).addTo(infMap).bindTooltip('Gallipoli: first detection, 2013');
+    infMap.fitBounds(infBounds, { padding: [40, 40], maxZoom: 11 });
+  }
 
   // --- live location lookup (real geocoding via OpenStreetMap Nominatim, Italy-restricted) ---
 
