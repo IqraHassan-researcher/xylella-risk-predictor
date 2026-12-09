@@ -730,6 +730,135 @@ footer{
 
 <section class="panel">
   <div class="wrap">
+    <h2>Try the predictor yourself</h2>
+    <p class="sub">Move the sliders to describe a grove's site conditions. The score below updates live.</p>
+
+    <div class="map-card">
+      <div class="map-head">
+        <div>
+          <h3>Locate the grove</h3>
+          <p class="caption">Zoomed to the Salento peninsula, the original 2013 infected zone. Satellite view loads real NASA imagery when online.</p>
+        </div>
+      </div>
+      <div class="locate-row">
+        <button type="button" class="locate-btn" id="locateBtn">Detect my location</button>
+        <span class="locate-status" id="locateStatus">Or drag the distance slider below manually.</span>
+      </div>
+      <div class="map-frame">
+        <img class="sat-img" id="satImg" alt="NASA satellite imagery of the Salento peninsula">
+        <div class="map-loading" id="mapLoading"><span class="spinner"></span>Loading real NASA satellite imagery&hellip;</div>
+        <svg class="region-map" id="regionMap" viewBox="0 0 400 520"></svg>
+      </div>
+      <p class="map-src-note" id="mapSrcNote">Loading satellite imagery&hellip;</p>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--high)"></span>Known outbreak town (2013 infected zone)</span>
+        <span><span class="dot" style="background:var(--olive-dark)"></span>Your grove (detected)</span>
+      </div>
+      <div class="map-legend-list" id="mapLegendList"></div>
+    </div>
+
+    <div class="infect-card">
+      <img src="images/leaf-scorch.jpg" alt="Olive branch showing bronzed, scorched leaves from Olive Quick Decline Syndrome" class="infect-photo">
+      <div class="infect-text">
+        <h4>What leaf scorch looks like</h4>
+        <p>Infected olive trees show progressive leaf scorching and bronzing starting at branch tips, followed by twig dieback and canopy thinning &mdash; the visible signs of Olive Quick Decline Syndrome, pictured here. Field diagnosis still requires lab confirmation (PCR/ELISA testing), not visual inspection alone.</p>
+        <p style="margin-top:10px; font-size:0.78rem; color:var(--ink-soft);">Photo provided by the site author. Further reference photos:
+          <a href="https://gd.eppo.int/taxon/XYLEFA/photos" target="_blank" rel="noopener">EPPO Global Database</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="infect-card">
+      <img src="images/spittlebug.jpg" alt="Meadow spittlebug (Philaenus spumarius), the insect vector, on a plant stem with spittle" class="infect-photo">
+      <div class="infect-text">
+        <h4>The vector: meadow spittlebug</h4>
+        <p><em>Philaenus spumarius</em> (pictured) is the main vector in Europe. Nymphs develop inside the foamy "spittle" shown here, sheltered in ground vegetation over winter; adults then carry the bacterium between plants as they feed, usually over short distances of a few hundred meters per season.</p>
+        <p style="margin-top:10px; font-size:0.78rem; color:var(--ink-soft);">Photo provided by the site author.</p>
+      </div>
+    </div>
+
+    <div class="infect-card">
+      <img src="images/olives-branch.jpg" alt="Ripening olives, green and black, on a healthy branch" class="infect-photo">
+      <div class="infect-text">
+        <h4>A healthy crop, for contrast</h4>
+        <p>This is what an unaffected olive branch looks like &mdash; green, turning-black fruit and uniformly grey-green foliage, with none of the bronze scorching or dieback shown above.</p>
+        <p style="margin-top:10px; font-size:0.78rem; color:var(--ink-soft);">Photo provided by the site author.</p>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="controls">
+        <div class="field">
+          <label for="dist">Distance from nearest known outbreak <span class="val" id="distVal">500 m</span></label>
+          <input type="range" id="dist" min="0" max="20000" step="50" value="500">
+          <small>Vector-driven spread is typically local; risk decays sharply beyond ~1&ndash;2 km per EFSA epidemiological models.</small>
+        </div>
+        <div class="field">
+          <label for="winter">Average winter minimum temperature <span class="val" id="winterVal">6.0&deg;C</span></label>
+          <input type="range" id="winter" min="-10" max="15" step="0.5" value="6">
+          <small>Bacterial populations collapse below about &minus;4.5&deg;C to &minus;4.1&deg;C (Bodino et al., 2020); risk rises sharply above 0&deg;C.</small>
+        </div>
+        <div class="field">
+          <label for="summer">Average summer temperature <span class="val" id="summerVal">28&deg;C</span></label>
+          <input type="range" id="summer" min="15" max="40" step="0.5" value="28">
+          <small>Bacterial multiplication is fastest between roughly 25&deg;C and 32&deg;C; growth slows outside that band.</small>
+        </div>
+        <div class="field">
+          <label for="humidity">Relative humidity <span class="val" id="humidityVal">55%</span></label>
+          <input type="range" id="humidity" min="20" max="95" step="1" value="55">
+          <small>Moderate humidity favors spittlebug nymph survival in spring ground vegetation.</small>
+        </div>
+        <div class="field">
+          <label for="veg">Ground vegetation cover near trees <span class="val" id="vegVal">40%</span></label>
+          <input type="range" id="veg" min="0" max="100" step="5" value="40">
+          <small>Dense spontaneous vegetation hosts spittlebug nymphs over winter &mdash; a key control-management lever.</small>
+        </div>
+        <div class="field">
+          <label for="wind">Prevailing wind speed <span class="val" id="windVal">8 km/h</span></label>
+          <input type="range" id="wind" min="0" max="40" step="1" value="8">
+          <small>Light wind (5&ndash;15 km/h) aids adult spittlebug short hops; strong wind suppresses flight activity.</small>
+        </div>
+        <div class="field">
+          <label for="hostDensity">Host-plant (olive) monoculture density <span class="val" id="hostDensityVal">70%</span></label>
+          <input type="range" id="hostDensity" min="0" max="100" step="5" value="70">
+          <small>Continuous olive monoculture gives the vector and bacterium an unbroken path between trees, with little non-host buffer.</small>
+        </div>
+        <div class="field">
+          <label for="waterStress">Tree drought / water stress <span class="val" id="waterStressVal">30%</span></label>
+          <input type="range" id="waterStress" min="0" max="100" step="5" value="30">
+          <small>Water-stressed trees show more severe symptom expression and faster decline once infected.</small>
+        </div>
+      </div>
+
+      <div class="readout">
+        <div class="badge-card">
+          <div class="eyebrow">Estimated risk</div>
+          <div class="score" id="scoreNum">&mdash;%</div>
+          <span class="badge" id="badge">&mdash;</span>
+          <p class="caption" id="badgeCaption"></p>
+        </div>
+        <div class="chart-card">
+          <h3>Risk vs. distance from outbreak</h3>
+          <p class="caption">Other factors held at current slider values &middot; your site marked</p>
+          <svg class="chart" id="distChart" viewBox="0 0 320 196"></svg>
+          <div class="chart-tooltip" id="chartTooltip"></div>
+          <div class="chart-legend">
+            <span><span class="sw" style="background:var(--rust); opacity:0.3;"></span>Model curve</span>
+            <span><span class="sw" style="background:var(--rust); opacity:0.12;"></span>Uncertainty band (&plusmn;)</span>
+            <span><span class="sw" style="background:var(--card); border:1.5px solid var(--olive-dark);"></span>Monitored zone (actual)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:34px; font-size:1rem;">The formula behind the score</h3>
+    <p class="sub" style="margin-bottom:10px;">A logistic (sigmoid) model combining four weighted, literature-grounded factors:</p>
+    <div class="formula" id="formulaBox"></div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="wrap">
     <div class="eyebrow" style="color:var(--rust);">The plan to scale this up</div>
     <h2>Turning this prototype into a trained model</h2>
     <p class="sub">This page runs on a hand-set formula, not a trained AI. Here is what that would take.</p>
@@ -1312,6 +1441,8 @@ footer{
     }).join('');
     if (dashSatState === 'loaded'){
       dashMapNote.innerHTML = 'Real imagery: <strong>NASA GIBS</strong>, VIIRS true-color, captured 2023-07-15. <a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">Source &amp; credit</a>';
+    } else if (dashSatState === 'slow'){
+      dashMapNote.textContent = 'NASA imagery is slow to respond right now — zone markers shown; the photo will appear if it finishes loading.';
     } else if (dashSatState === 'failed'){
       dashMapNote.textContent = 'NASA imagery could not load right now (offline or blocked) — markers only shown below.';
     } else {
@@ -1339,8 +1470,11 @@ footer{
   function loadDashSatellite(){
     dashSatState = 'loading';
     drawDashMap();
-    satImgDash.onload = function(){ dashSatState = 'loaded'; satImgDash.classList.add('show'); dashMapLoading.hidden = true; drawDashMap(); };
-    satImgDash.onerror = function(){ dashSatState = 'failed'; dashMapLoading.hidden = true; drawDashMap(); };
+    var dashSlowTimer = setTimeout(function(){
+      if (dashSatState === 'loading'){ dashSatState = 'slow'; dashMapLoading.hidden = true; drawDashMap(); }
+    }, 10000);
+    satImgDash.onload = function(){ clearTimeout(dashSlowTimer); dashSatState = 'loaded'; satImgDash.classList.add('show'); dashMapLoading.hidden = true; drawDashMap(); };
+    satImgDash.onerror = function(){ clearTimeout(dashSlowTimer); dashSatState = 'failed'; dashMapLoading.hidden = true; drawDashMap(); };
     satImgDash.src = GIBS_URL;
   }
 
