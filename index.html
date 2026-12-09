@@ -686,122 +686,8 @@ footer{
 
 <section class="panel">
   <div class="wrap">
-    <h2>Try the predictor yourself</h2>
-    <p class="sub">Describe an olive grove and see how likely Xylella is to threaten it. Start with an example, then move the sliders. A higher score means conditions that favour the disease.</p>
-    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:22px;">
-      <span class="eyebrow" style="margin-right:4px;">Try an example</span>
-      <button type="button" class="preset-btn" data-preset="coast">Coastal grove near outbreak</button>
-      <button type="button" class="preset-btn" data-preset="cold">Cold highland grove, far away</button>
-      <button type="button" class="preset-btn" data-preset="dry">Dry monoculture grove</button>
-      <button type="button" class="preset-btn" data-preset="reset">Reset</button>
-    </div>
-
-    <div class="grid">
-      <div class="controls">
-        <div class="field">
-          <label for="dist">Distance from nearest known outbreak <span class="val" id="distVal">500 m</span></label>
-          <input type="range" id="dist" min="0" max="20000" step="50" value="500">
-          <small>Vector-driven spread is typically local; risk decays sharply beyond ~1&ndash;2 km per EFSA epidemiological models.</small>
-        </div>
-        <div class="field">
-          <label for="winter">Average winter minimum temperature <span class="val" id="winterVal">6.0&deg;C</span></label>
-          <input type="range" id="winter" min="-10" max="15" step="0.5" value="6">
-          <small>Bacterial populations collapse below about &minus;4.5&deg;C to &minus;4.1&deg;C (Bodino et al., 2020); risk rises sharply above 0&deg;C.</small>
-        </div>
-        <div class="field">
-          <label for="summer">Average summer temperature <span class="val" id="summerVal">28&deg;C</span></label>
-          <input type="range" id="summer" min="15" max="40" step="0.5" value="28">
-          <small>Bacterial multiplication is fastest between roughly 25&deg;C and 32&deg;C; growth slows outside that band.</small>
-        </div>
-        <details style="margin-top:6px;">
-          <summary style="cursor:pointer; font-weight:600; font-size:0.9rem; padding:8px 0;">More factors: humidity, vegetation, wind, olive density, drought</summary>
-        <div class="field">
-          <label for="humidity">Relative humidity <span class="val" id="humidityVal">55%</span></label>
-          <input type="range" id="humidity" min="20" max="95" step="1" value="55">
-          <small>Moderate humidity favors spittlebug nymph survival in spring ground vegetation.</small>
-        </div>
-        <div class="field">
-          <label for="veg">Ground vegetation cover near trees <span class="val" id="vegVal">40%</span></label>
-          <input type="range" id="veg" min="0" max="100" step="5" value="40">
-          <small>Dense spontaneous vegetation hosts spittlebug nymphs over winter &mdash; a key control-management lever.</small>
-        </div>
-        <div class="field">
-          <label for="wind">Prevailing wind speed <span class="val" id="windVal">8 km/h</span></label>
-          <input type="range" id="wind" min="0" max="40" step="1" value="8">
-          <small>Light wind (5&ndash;15 km/h) aids adult spittlebug short hops; strong wind suppresses flight activity.</small>
-        </div>
-        <div class="field">
-          <label for="hostDensity">Host-plant (olive) monoculture density <span class="val" id="hostDensityVal">70%</span></label>
-          <input type="range" id="hostDensity" min="0" max="100" step="5" value="70">
-          <small>Continuous olive monoculture gives the vector and bacterium an unbroken path between trees, with little non-host buffer.</small>
-        </div>
-        <div class="field">
-          <label for="waterStress">Tree drought / water stress <span class="val" id="waterStressVal">30%</span></label>
-          <input type="range" id="waterStress" min="0" max="100" step="5" value="30">
-          <small>Water-stressed trees show more severe symptom expression and faster decline once infected.</small>
-        </div>
-        </details>
-      </div>
-
-      <div class="readout">
-        <div class="badge-card">
-          <div class="eyebrow">Estimated risk</div>
-          <div class="score" id="scoreNum">&mdash;%</div>
-          <span class="badge" id="badge">&mdash;</span>
-          <p class="caption" id="badgeCaption"></p>
-        </div>
-        <div class="whatif-card" style="background:var(--card); border:1px solid var(--line); border-radius:4px; padding:16px;">
-          <div class="eyebrow">If the climate warms</div>
-          <p class="caption" style="margin:6px 0 10px;">Slide to raise both winter and summer temperatures at this grove. Everything else stays as you set it above.</p>
-          <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:4px;"><span>Temperature rise</span><b id="warmVal">+2.0&deg;C</b></div>
-          <input type="range" id="warm" min="0" max="4" step="0.5" value="2" style="width:100%; accent-color:var(--rust);" aria-label="Temperature rise in degrees Celsius">
-          <label style="display:flex; align-items:flex-start; gap:8px; margin-top:10px; font-size:0.82rem; color:var(--ink-soft); cursor:pointer;"><input type="checkbox" id="warmDrought" style="margin-top:3px;"><span>Also add drought stress (assumption: +5% tree water stress per &deg;C, not a measured value)</span></label>
-          <div id="warmOut" style="margin-top:12px; font-size:0.9rem; line-height:1.5;"></div>
-        </div>
-      </div>
-    </div>
-
-    <h3 style="margin-top:34px; font-size:1rem;">The formula behind the score</h3>
-    <p class="sub" style="margin-bottom:10px;">A logistic (sigmoid) model combining four weighted, literature-grounded factors:</p>
-    <div class="formula" id="formulaBox"></div>
-    <h3 style="margin-top:34px; font-size:1rem;">What the disease and the insect look like</h3>
-    <p class="sub" style="margin-bottom:14px;">Field photos for reference.</p>
-    <div class="infect-card">
-      <img src="images/leaf-scorch.jpg" alt="Olive branch showing bronzed, scorched leaves from Olive Quick Decline Syndrome" class="infect-photo">
-      <div class="infect-text">
-        <h4>What leaf scorch looks like</h4>
-        <p>Infected olive trees show progressive leaf scorching and bronzing starting at branch tips, followed by twig dieback and canopy thinning &mdash; the visible signs of Olive Quick Decline Syndrome, pictured here. Field diagnosis still requires lab confirmation (PCR/ELISA testing), not visual inspection alone.</p>
-        <p style="margin-top:10px; font-size:0.78rem; color:var(--ink-soft);">Photo provided by the site author. Further reference photos:
-          <a href="https://gd.eppo.int/taxon/XYLEFA/photos" target="_blank" rel="noopener">EPPO Global Database</a>
-        </p>
-      </div>
-    </div>
-
-    <div class="infect-card">
-      <img src="images/spittlebug.jpg" alt="Meadow spittlebug (Philaenus spumarius), the insect vector, on a plant stem with spittle" class="infect-photo">
-      <div class="infect-text">
-        <h4>The vector: meadow spittlebug</h4>
-        <p><em>Philaenus spumarius</em> (pictured) is the main vector in Europe. Nymphs develop inside the foamy "spittle" shown here, sheltered in ground vegetation over winter; adults then carry the bacterium between plants as they feed, usually over short distances of a few hundred meters per season.</p>
-        <p style="margin-top:10px; font-size:0.78rem; color:var(--ink-soft);">Photo provided by the site author.</p>
-      </div>
-    </div>
-
-    <div class="infect-card">
-      <img src="images/olives-branch.jpg" alt="Ripening olives, green and black, on a healthy branch" class="infect-photo">
-      <div class="infect-text">
-        <h4>A healthy crop, for contrast</h4>
-        <p>This is what an unaffected olive branch looks like &mdash; green, turning-black fruit and uniformly grey-green foliage, with none of the bronze scorching or dieback shown above.</p>
-        <p style="margin-top:10px; font-size:0.78rem; color:var(--ink-soft);">Photo provided by the site author.</p>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<section class="panel">
-  <div class="wrap">
     <h2>Does the model behave as the science says?</h2>
-    <p class="sub">Live consistency checks: each row changes one factor and tests that the score moves the way published research says it should. All numbers come from the same formula as the predictor above.</p>
+    <p class="sub">Live consistency checks: each row changes one factor and tests that the score moves the way published research says it should. All numbers come from the same formula as the predictor at the end of this page.</p>
     <div style="overflow-x:auto;">
       <table id="sanityTable" style="width:100%; border-collapse:collapse; font-size:0.88rem;">
         <thead><tr style="text-align:left; border-bottom:2px solid var(--line);"><th style="padding:8px 10px;">Check</th><th style="padding:8px 10px;">Expected</th><th style="padding:8px 10px;">Model result</th><th style="padding:8px 10px;">Verdict</th></tr></thead>
@@ -961,6 +847,120 @@ footer{
   <div class="note">
     <h3>What this is &mdash; and isn't</h3>
     <p>This is a simplified, transparent stand-in for a real predictive model, not a validated scientific tool. It encodes published thresholds (EFSA's Xylella risk assessments, Bodino et al. 2020 on cold-induced bacterial mortality) into one illustrative logistic function with hand-set weights, not one trained on data. See "Turning this prototype into a trained model" above for what that would actually take.</p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="wrap">
+    <h2>Try the predictor yourself</h2>
+    <p class="sub">Describe an olive grove and see how likely Xylella is to threaten it. Start with an example, then move the sliders. A higher score means conditions that favour the disease.</p>
+    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:22px;">
+      <span class="eyebrow" style="margin-right:4px;">Try an example</span>
+      <button type="button" class="preset-btn" data-preset="coast">Coastal grove near outbreak</button>
+      <button type="button" class="preset-btn" data-preset="cold">Cold highland grove, far away</button>
+      <button type="button" class="preset-btn" data-preset="dry">Dry monoculture grove</button>
+      <button type="button" class="preset-btn" data-preset="reset">Reset</button>
+    </div>
+
+    <div class="grid">
+      <div class="controls">
+        <div class="field">
+          <label for="dist">Distance from nearest known outbreak <span class="val" id="distVal">500 m</span></label>
+          <input type="range" id="dist" min="0" max="20000" step="50" value="500">
+          <small>Vector-driven spread is typically local; risk decays sharply beyond ~1&ndash;2 km per EFSA epidemiological models.</small>
+        </div>
+        <div class="field">
+          <label for="winter">Average winter minimum temperature <span class="val" id="winterVal">6.0&deg;C</span></label>
+          <input type="range" id="winter" min="-10" max="15" step="0.5" value="6">
+          <small>Bacterial populations collapse below about &minus;4.5&deg;C to &minus;4.1&deg;C (Bodino et al., 2020); risk rises sharply above 0&deg;C.</small>
+        </div>
+        <div class="field">
+          <label for="summer">Average summer temperature <span class="val" id="summerVal">28&deg;C</span></label>
+          <input type="range" id="summer" min="15" max="40" step="0.5" value="28">
+          <small>Bacterial multiplication is fastest between roughly 25&deg;C and 32&deg;C; growth slows outside that band.</small>
+        </div>
+        <details style="margin-top:6px;">
+          <summary style="cursor:pointer; font-weight:600; font-size:0.9rem; padding:8px 0;">More factors: humidity, vegetation, wind, olive density, drought</summary>
+        <div class="field">
+          <label for="humidity">Relative humidity <span class="val" id="humidityVal">55%</span></label>
+          <input type="range" id="humidity" min="20" max="95" step="1" value="55">
+          <small>Moderate humidity favors spittlebug nymph survival in spring ground vegetation.</small>
+        </div>
+        <div class="field">
+          <label for="veg">Ground vegetation cover near trees <span class="val" id="vegVal">40%</span></label>
+          <input type="range" id="veg" min="0" max="100" step="5" value="40">
+          <small>Dense spontaneous vegetation hosts spittlebug nymphs over winter &mdash; a key control-management lever.</small>
+        </div>
+        <div class="field">
+          <label for="wind">Prevailing wind speed <span class="val" id="windVal">8 km/h</span></label>
+          <input type="range" id="wind" min="0" max="40" step="1" value="8">
+          <small>Light wind (5&ndash;15 km/h) aids adult spittlebug short hops; strong wind suppresses flight activity.</small>
+        </div>
+        <div class="field">
+          <label for="hostDensity">Host-plant (olive) monoculture density <span class="val" id="hostDensityVal">70%</span></label>
+          <input type="range" id="hostDensity" min="0" max="100" step="5" value="70">
+          <small>Continuous olive monoculture gives the vector and bacterium an unbroken path between trees, with little non-host buffer.</small>
+        </div>
+        <div class="field">
+          <label for="waterStress">Tree drought / water stress <span class="val" id="waterStressVal">30%</span></label>
+          <input type="range" id="waterStress" min="0" max="100" step="5" value="30">
+          <small>Water-stressed trees show more severe symptom expression and faster decline once infected.</small>
+        </div>
+        </details>
+      </div>
+
+      <div class="readout">
+        <div class="badge-card">
+          <div class="eyebrow">Estimated risk</div>
+          <div class="score" id="scoreNum">&mdash;%</div>
+          <span class="badge" id="badge">&mdash;</span>
+          <p class="caption" id="badgeCaption"></p>
+        </div>
+        <div class="whatif-card" style="background:var(--card); border:1px solid var(--line); border-radius:4px; padding:16px;">
+          <div class="eyebrow">If the climate warms</div>
+          <p class="caption" style="margin:6px 0 10px;">Slide to raise both winter and summer temperatures at this grove. Everything else stays as you set it above.</p>
+          <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:4px;"><span>Temperature rise</span><b id="warmVal">+2.0&deg;C</b></div>
+          <input type="range" id="warm" min="0" max="4" step="0.5" value="2" style="width:100%; accent-color:var(--rust);" aria-label="Temperature rise in degrees Celsius">
+          <label style="display:flex; align-items:flex-start; gap:8px; margin-top:10px; font-size:0.82rem; color:var(--ink-soft); cursor:pointer;"><input type="checkbox" id="warmDrought" style="margin-top:3px;"><span>Also add drought stress (assumption: +5% tree water stress per &deg;C, not a measured value)</span></label>
+          <div id="warmOut" style="margin-top:12px; font-size:0.9rem; line-height:1.5;"></div>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:34px; font-size:1rem;">The formula behind the score</h3>
+    <p class="sub" style="margin-bottom:10px;">A logistic (sigmoid) model combining four weighted, literature-grounded factors:</p>
+    <div class="formula" id="formulaBox"></div>
+    <h3 style="margin-top:34px; font-size:1rem;">What the disease and the insect look like</h3>
+    <p class="sub" style="margin-bottom:14px;">Field photos for reference.</p>
+    <div class="infect-card">
+      <img src="images/leaf-scorch.jpg" alt="Olive branch showing bronzed, scorched leaves from Olive Quick Decline Syndrome" class="infect-photo">
+      <div class="infect-text">
+        <h4>What leaf scorch looks like</h4>
+        <p>Infected olive trees show progressive leaf scorching and bronzing starting at branch tips, followed by twig dieback and canopy thinning &mdash; the visible signs of Olive Quick Decline Syndrome, pictured here. Field diagnosis still requires lab confirmation (PCR/ELISA testing), not visual inspection alone.</p>
+        <p style="margin-top:10px; font-size:0.78rem; color:var(--ink-soft);">Photo provided by the site author. Further reference photos:
+          <a href="https://gd.eppo.int/taxon/XYLEFA/photos" target="_blank" rel="noopener">EPPO Global Database</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="infect-card">
+      <img src="images/spittlebug.jpg" alt="Meadow spittlebug (Philaenus spumarius), the insect vector, on a plant stem with spittle" class="infect-photo">
+      <div class="infect-text">
+        <h4>The vector: meadow spittlebug</h4>
+        <p><em>Philaenus spumarius</em> (pictured) is the main vector in Europe. Nymphs develop inside the foamy "spittle" shown here, sheltered in ground vegetation over winter; adults then carry the bacterium between plants as they feed, usually over short distances of a few hundred meters per season.</p>
+        <p style="margin-top:10px; font-size:0.78rem; color:var(--ink-soft);">Photo provided by the site author.</p>
+      </div>
+    </div>
+
+    <div class="infect-card">
+      <img src="images/olives-branch.jpg" alt="Ripening olives, green and black, on a healthy branch" class="infect-photo">
+      <div class="infect-text">
+        <h4>A healthy crop, for contrast</h4>
+        <p>This is what an unaffected olive branch looks like &mdash; green, turning-black fruit and uniformly grey-green foliage, with none of the bronze scorching or dieback shown above.</p>
+        <p style="margin-top:10px; font-size:0.78rem; color:var(--ink-soft);">Photo provided by the site author.</p>
+      </div>
+    </div>
+
   </div>
 </section>
 
